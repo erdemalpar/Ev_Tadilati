@@ -89,7 +89,7 @@ h3{font-size:15px;margin:4px 0}
 <div class="chips" id="chips"></div>
 <div class="cnt" id="cnt"></div>
 <div class="grid" id="grid"></div>
-<p class="note">Görseller ve bilgiler bienseramik.com.tr'den alındı. Ekrandaki doku tek bir karonun tekrarıdır; gerçek renk ve damar dağılımı showroomda farklı görünebilir.</p>
+<p class="note">Görseller ve bilgiler bienseramik.com.tr ve qua.com.tr'den alındı. Ekrandaki doku tek bir karonun tekrarıdır; gerçek renk ve damar dağılımı showroomda farklı görünebilir.</p>
 </div>
 <div id="pane-col" hidden>
 <h3>Dolap rengi (MDF balon kapak)</h3><div class="sw" id="swCab"></div>
@@ -311,14 +311,14 @@ function applyWall(it){tileTex(it,t=>{[[spE.material,D],[spS.material,SPS]].forE
 
 // ---- panel ----
 let DATA=null,tab='floor';
-const sel={floor:store.get('floor',null),wall:store.get('wall',null)};
+const sel={floor:store.get('floor_v2','t/f141.jpg'),wall:store.get('wall_v2','t/f129.jpg')};
 const filt={floor:store.get('ffloor','Tümü'),wall:store.get('fwall','Tümü')};
 const CH_={floor:['Tümü','Açık Gri','Gri'],wall:['Tümü','Beyaz','Açık Gri','Gri']};
 const list=k=>DATA[k].filter(x=>filt[k]==='Tümü'||x.c===filt[k]);
 function cur(k){return DATA[k].find(x=>x.img===sel[k])||DATA[k][0]}
-function pick(k,it){sel[k]=it.img;store.set(k,it.img);(k==='floor'?applyFloor:applyWall)(it);if(tab===k)render()}
+function pick(k,it){sel[k]=it.img;store.set(k+'_v2',it.img);(k==='floor'?applyFloor:applyWall)(it);if(tab===k)render()}
 function render(){const k=tab,it=cur(k),L=list(k);
- $('cImg').src=it.img;$('cName').textContent=it.n;$('cMeta').textContent=[it.s+' cm',it.c,it.f,it.d].filter(Boolean).join(' · ');$('cLink').href=it.url;
+ $('cImg').src=it.img;$('cName').textContent=it.n;$('cMeta').textContent=[it.s+' cm',it.c,it.f,it.d].filter(Boolean).join(' · ');$('cLink').href=it.url;$('cLink').textContent=(it.url.includes('qua.com.tr')?"QUA'da":"Bien'de")+' ürüne bak';
  $('chips').innerHTML=CH_[k].map(c=>`<button aria-pressed="${filt[k]===c}" data-c="${c}">${c}</button>`).join('');
  $('cnt').textContent=`${L.length} seçenek · açıktan koyuya sıralı`;
  $('grid').innerHTML=L.map((x,i)=>`<button data-i="${i}" aria-pressed="${x.img===it.img}" title="${x.n.replace(/"/g,'&quot;')} — ${x.s} cm, ${x.f}"><img src="${x.img}" alt="" loading="lazy"></button>`).join('')}
