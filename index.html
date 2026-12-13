@@ -138,9 +138,9 @@ h3{font-size:15px;margin:4px 0}
 </aside>
 <script>
 (()=>{const m=document.querySelector('main'),b=document.getElementById('ptog');
- const set=open=>{m.classList.toggle('pc',!open);b.setAttribute('aria-expanded',open);b.title=open?'Paneli gizle':'Paneli aç';try{localStorage.setItem('mk_panel',open?'1':'0')}catch(e){}};
- let v=null;try{v=localStorage.getItem('mk_panel')}catch(e){}
- set(v==='1'); // closed by default so the plan gets the full width
+ const set=open=>{m.classList.toggle('pc',!open);b.setAttribute('aria-expanded',open);b.title=open?'Paneli gizle':'Paneli aç';try{localStorage.setItem('mk_panel2',open?'1':'0')}catch(e){}};
+ let v=null;try{v=localStorage.getItem('mk_panel2')}catch(e){}
+ set(v!=='0'); // open by default (on the Renkler tab); the user can fold it away
  b.onclick=()=>set(m.classList.contains('pc'))})();
 </script>
 </main>
@@ -799,6 +799,7 @@ const step=d=>{const L=list(tab);if(!L.length)return;let i=L.findIndex(x=>x.img=
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 document.addEventListener('keydown',e=>{if(tab==='col'||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
 ['floor','wall','col'].forEach(k=>$('tab-'+k).onclick=()=>{tab=k;['floor','wall','col'].forEach(j=>$('tab-'+j).setAttribute('aria-selected',j===k));$('pane-tiles').hidden=k==='col';$('pane-col').hidden=k!=='col';if(k!=='col'&&DATA)render()});
+$('tab-col').click(); // the panel opens on cabinet / countertop colours
 
 // colour swatches
 const CABS=[['Beyaz','#efefed'],['Kaşmir','#cdc5b6'],['Açık gri','#c9cbcc'],['Taş gri','#a4a6a5'],['Gri','#85898c'],['Füme','#62666a'],['Antrasit','#45494d']];
@@ -835,7 +836,7 @@ $('swStyle').onclick=e=>{const b=e.target.closest('button');if(b)setStyle(b.data
 fetch('tiles.json').then(r=>r.json()).then(d=>{DATA=d;
  if(!DATA.floor.some(x=>x.img===sel.floor))sel.floor=DATA.floor[0].img;
  if(!DATA.wall.some(x=>x.img===sel.wall))sel.wall=DATA.wall[0].img;
- applyFloor(cur('floor'));applyWall(cur('wall'));render()}).catch(()=>{$('cnt').textContent='Karo listesi yüklenemedi.'});
+ applyFloor(cur('floor'));applyWall(cur('wall'));if(tab!=='col')render()}).catch(()=>{$('cnt').textContent='Karo listesi yüklenemedi.'});
 }
 </script>
 </body>
