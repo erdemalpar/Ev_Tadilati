@@ -52,6 +52,8 @@ main.pc{grid-template-columns:minmax(0,1fr) 48px}
 <button class="tb" id="tLab" aria-pressed="false">Etiketler</button>
 <button class="tb" id="tUp" aria-pressed="true">Üst dolaplar</button>
 <button class="tb" id="tFr" aria-pressed="true">Buzdolabı</button>
+<button class="tb" id="tLt" aria-pressed="true">Işıklar</button>
+<button class="tb" id="tEd" aria-pressed="false">Düzenle</button>
 <span style="width:1px;background:var(--line);margin:0 4px"></span>
 <span style="align-self:center;font-size:13px;color:var(--muted,#9aa0a6)">Mutfak balkonu:</span>
 <button class="tb" id="bR" aria-pressed="false">Korkuluk</button>
@@ -65,7 +67,7 @@ main.pc{grid-template-columns:minmax(0,1fr) 48px}
 </div>
 
 <style>
-aside{background:var(--panel);border-radius:14px;padding:14px;position:sticky;top:12px}
+aside{background:var(--panel);border-radius:14px;padding:14px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 /* collapsible side panel: collapsed it shrinks to a thin bar so the 3D view gets the width */
 .ptog{width:100%;min-height:44px;margin:0 0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;font-size:15px;font-weight:600}
 .ptog::after{content:'›';font-size:22px;line-height:1;color:var(--mut)}
@@ -74,9 +76,9 @@ main.pc .ptog{margin:0;min-height:220px;padding:12px 0;flex-direction:column;jus
 main.pc .ptog::after{content:'‹';writing-mode:horizontal-tb}
 main.pc #pbody{display:none}
 @media(max-width:980px){main.pc .ptog{min-height:44px;writing-mode:horizontal-tb;flex-direction:row;justify-content:space-between;padding:0 12px}main.pc .ptog::after{content:'⌄'}}
-@media(max-width:980px){aside{position:static}}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}
-.tabs button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:500}
+@media(max-width:980px){aside{position:static;max-height:none;overflow:visible}}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:12px}
+.tabs button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:500;font-size:13px;padding:0 4px}
 .tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .cur{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center}
 .cur img{width:84px;height:84px;object-fit:cover;border-radius:8px;background:var(--line)}
@@ -111,6 +113,23 @@ h3{font-size:15px;margin:4px 0}
 .acc[open] summary::after{transform:rotate(-135deg);margin:4px 2px 0 0}
 .acc summary .cnt{font-weight:400;margin-left:auto}
 .acc[open]{padding-bottom:12px}
+/* kitchen cabinet editor */
+.ke{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 10px}
+.ke h4{margin:2px 0 6px;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.ke h4 span{font-weight:400;font-size:12px;color:var(--mut)}
+.kr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:4px;align-items:center;padding:3px 0;border-top:1px solid var(--line);font-size:13px}
+.kr label{display:flex;gap:6px;align-items:center;min-height:36px;cursor:pointer}
+.kr input{width:18px;height:18px;accent-color:var(--acc)}
+.kr.off label span{color:var(--mut);text-decoration:line-through}
+.kr select,.ka select{min-height:34px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;font-size:13px}
+.kr button,.ka button{min-width:34px;min-height:34px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;font-size:14px}
+.kr button:disabled{opacity:.3}
+.ka{display:flex;gap:6px;margin-top:6px}.ka select{flex:1}
+.kr.hl{background:color-mix(in srgb,var(--acc) 16%,transparent);border-radius:8px}
+.edbox{position:absolute;left:10px;top:10px;z-index:3;width:min(300px,calc(100% - 20px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.edbox label{display:grid;gap:6px;margin:8px 0 4px}.edbox output{font-weight:700;color:var(--acc)}.edbox input{width:100%;accent-color:var(--acc)}
+.edbox p{margin:4px 0 8px;color:var(--mut);font-size:12px}.edbox div{display:flex;gap:6px}
+.kmsg{font-size:12px;color:#e0603a;min-height:0;margin:4px 0 0}
 </style>
 <aside>
 <button type="button" class="ptog" id="ptog" aria-controls="pbody" aria-expanded="true">Karo ve renk paneli</button>
@@ -119,6 +138,7 @@ h3{font-size:15px;margin:4px 0}
 <button role="tab" id="tab-floor" aria-selected="true">Zemin</button>
 <button role="tab" id="tab-wall" aria-selected="false">Tezgâh arası</button>
 <button role="tab" id="tab-col" aria-selected="false">Renkler</button>
+<button role="tab" id="tab-lay" aria-selected="false">Dolaplar</button>
 </div>
 <div id="pane-tiles">
 <div class="cur"><img id="cImg" alt=""><div><b id="cName">—</b><span id="cMeta"></span><a id="cLink" href="#" target="_blank" rel="noopener">Bien'de ürüne bak</a></div></div>
@@ -133,6 +153,11 @@ h3{font-size:15px;margin:4px 0}
 <h3>Dolap modeli (ustanın örnekleri)</h3><div class="sty" id="swStyle"></div>
 <h3>Dolap rengi</h3><div class="sw" id="swCab"></div>
 <h3>Tezgâh (mermerit, simli)</h3><div class="sw" id="swTop"></div>
+</div>
+<div id="pane-lay" hidden>
+<p class="note" style="margin:0 0 10px">Kutucuğu kaldırınca dolap pasife alınır (yeri boş kalır). Güney kolunda aynı sıradaki alt ve üst dolap birlikte pasife alınırsa o sıra kapanır, buzdolabı dolaplara doğru kayar. × dolabı tamamen çıkarır.</p>
+<div id="kitEd"></div>
+<button class="tb" id="kitReset" style="width:100%;margin-top:8px">Varsayılan dizilime dön</button>
 </div>
 </div>
 </aside>
@@ -158,8 +183,8 @@ h3{font-size:15px;margin:4px 0}
 <li>Buzdolabı güney kolunun ucunda; giriş önünde ≈50 cm boşluk kaldı, sol duvar tamamen boş</li>
 </ul></div>
 <div><h2>Dolap dizilimi</h2><ul>
-<li>Sağ kol (≈3,60 m): şişelik 30 · siyah evye 80 · bulaşık makinesi 60 · çekmece 70 · kapak 60</li>
-<li>Güney kolu: kör köşe 60 · ocak + fırın 60 · kapak 60 · buzdolabı ≈66 (üstünde kısa dolap) · ≈50 boşluk</li>
+<li id="nE">Sağ kol (≈3,60 m): şişelik 30 · siyah evye 80 · bulaşık makinesi 60 · çekmece 70 · ocak + fırın 60 (davlumbaz üstünde)</li>
+<li id="nS">Güney kolu: kör köşe 60 · kapak 60 · kapak 60 · buzdolabı ≈66 (üstünde kısa dolap) · ≈50 boşluk</li>
 <li>Ölçüler videodan tahmindir; sipariş öncesi metreyle kontrol edilmeli</li>
 </ul></div>
 </section>
@@ -330,6 +355,8 @@ const stage=$('stage'),labelsEl=$('labels');
 $('wait').remove();
 const W=3.0,D=3.6,H=2.7,T=0.15,CD=0.6,CH=0.87,TOP=0.91;
 const store={get(k,d){try{const v=localStorage.getItem('mk_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mk_'+k,JSON.stringify(v))}catch(e){}}};
+// kitchen width edit: the cabinet (east) wall moves west by KX0, to KE; the window gets shorter when the wall reaches it
+const KX0=Math.min(Math.max(+store.get('kx1',0.5)||0,0),0.6),KE=W-KX0,BD0=0.25,BD1=1.05,WX0=1.2,WX1=Math.min(2.4,KE-0.1);
 
 const scene=new THREE.Scene();
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
@@ -364,9 +391,15 @@ const mat={
  rail:M({color:0xf5f5f5,metalness:.2}),net:M({color:0x6e7176,transparent:true,opacity:.75,side:THREE.DoubleSide})
 };
 function box(w,h,d,x,y,z,m,g=scene){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;g.add(b);return b}
+// skirting (süpürgelik): white, 10 cm high, on a wall face; s = which side the room is (+1: larger x/z); gaps = door openings
+const skirtM=M({color:0xf7f7f5,roughness:.35}),SKH=0.1,SKD=0.015;
+function skirt(ax,c,a,b,s,g,gaps=[]){let p=a;[...gaps.map(([x,y])=>[Math.max(x,a),Math.min(y,b)]).filter(([x,y])=>y>x),[b,b]].sort((u,v)=>u[0]-v[0]).forEach(([x,y])=>{
+ if(x-p>0.02){const m=ax==='x'?box(x-p,SKH,SKD,(p+x)/2,SKH/2,c+s*SKD/2,skirtM,g):box(SKD,SKH,x-p,c+s*SKD/2,SKH/2,(p+x)/2,skirtM,g);m.castShadow=false}p=Math.max(p,y)})}
 
 // floor
-const flG=new THREE.PlaneGeometry(W,D);const fl=new THREE.Mesh(flG,mat.floor);fl.rotation.x=-Math.PI/2;fl.position.set(W/2,0,D/2);fl.receiveShadow=true;scene.add(fl);
+const flG=new THREE.PlaneGeometry(KE,D);const fl=new THREE.Mesh(flG,mat.floor);fl.rotation.x=-Math.PI/2;fl.position.set(KE/2,0,D/2);
+{const p=flG.attributes.position,uv=flG.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(p.getX(i)+KE/2)/W,1-(D/2-p.getY(i))/D)} /* same tile grid as the full-width floor */
+fl.receiveShadow=true;scene.add(fl);
 
 // walls
 const groups={walls:new THREE.Group(),upper:new THREE.Group(),fridge:new THREE.Group()};
@@ -374,18 +407,18 @@ scene.add(groups.walls,groups.upper,groups.fridge);
 const wallSets={};
 function wallX(z,segs,name,n){const g=new THREE.Group();segs.forEach(([a,b,y0,y1])=>box(b-a,y1-y0,T,(a+b)/2,(y0+y1)/2,z,mat.wall,g));groups.walls.add(g);wallSets[name]={g,n:new THREE.Vector3(0,0,n)};return g}
 function wallZ(x,segs,name,n){const g=new THREE.Group();segs.forEach(([a,b,y0,y1])=>box(T,y1-y0,b-a,x,(y0+y1)/2,(a+b)/2,mat.wall,g));groups.walls.add(g);wallSets[name]={g,n:new THREE.Vector3(n,0,0)};return g}
-const L=-T,R=W+T;
-const northG=wallX(-T/2,[[L,0.25,0,H],[0.25,1.05,2.1,H],[1.05,1.2,0,H],[1.2,2.4,0,0.9],[1.2,2.4,2.3,H],[2.4,R,0,H]],'n',1);
-wallX(D+T/2,[[L,R,0,H]],'s',-1);
+const L=-T,R=KE+T;
+const northG=wallX(-T/2,[[-T,BD0,0,H],[BD0,BD1,2.1,H],[BD1,WX0,0,H],[WX0,WX1,0,0.9],[WX0,WX1,2.3,H],[WX1,R,0,H]],'n',1);
+wallX(D+T/2,[[-T,R,0,H]],'s',-1);
 const DZ0=2.15,DZ1=2.95;
 const westG=wallZ(-T/2,[[L+T,DZ0,0,H],[DZ0,DZ1,2.1,H],[DZ1,D+T,0,H]],'w',1);
-wallZ(W+T/2,[[L+T,D+T,0,H]],'e',-1);
+wallZ(KE+T/2,[[L+T,D+T,0,H]],'e',-1);
 
 // window, balcony door, radiator under window
-box(1.2,0.06,0.06,1.8,0.9,-T/2,mat.white,northG);box(1.2,0.06,0.06,1.8,2.3,-T/2,mat.white,northG);
-[1.2,1.8,2.4].forEach(x=>box(0.06,1.4,0.06,x,1.6,-T/2,mat.white,northG));
-box(1.14,1.34,0.02,1.8,1.6,-T/2,mat.glass,northG);box(1.3,0.04,0.22,1.8,0.9,0.03,mat.white,northG);
-const bd=new THREE.Group();bd.position.set(0.25,0,-T/2);northG.add(bd);
+{const ww=WX1-WX0,wc=(WX0+WX1)/2;box(ww,0.06,0.06,wc,0.9,-T/2,mat.white,northG);box(ww,0.06,0.06,wc,2.3,-T/2,mat.white,northG);
+[WX0,wc,WX1].forEach(x=>box(0.06,1.4,0.06,x,1.6,-T/2,mat.white,northG));
+box(ww-0.06,1.34,0.02,wc,1.6,-T/2,mat.glass,northG);box(ww+0.1,0.04,0.22,wc,0.9,0.03,mat.white,northG)}
+const bd=new THREE.Group();bd.position.set(BD0,0,-T/2);northG.add(bd);
 box(0.8,2.1,0.06,0.4,1.05,0,mat.door,bd);box(0.62,0.9,0.02,0.4,1.55,-0.035,mat.glass,bd);bd.rotation.y=0.45;
 {const g=new THREE.Group();for(let i=0;i<14;i++)box(0.04,0.55,0.08,-0.39+i*0.06,0.42,0,mat.white,g);g.position.set(1.75,0,0.07);northG.add(g)}
 
@@ -394,16 +427,16 @@ box(0.8,2.1,0.06,0.4,1.05,0,mat.door,bd);box(0.62,0.9,0.02,0.4,1.55,-0.035,mat.g
  box(0.04,2.12,0.06,0.02,1.06,DZ0-0.03,mat.white,westG);box(0.04,2.12,0.06,0.02,1.06,DZ1+0.03,mat.white,westG);box(0.04,0.06,0.92,0.02,2.13,(DZ0+DZ1)/2,mat.white,westG)}
 
 // ---- cabinet system: local frame u = along run, v = out from wall, y up ----
-const runs={E:{pos:[W,0,0],rot:-Math.PI/2},S:{pos:[W,0,D],rot:Math.PI}};
+const runs={E:{pos:[KE,0,0],rot:-Math.PI/2},S:{pos:[KE,0,D],rot:Math.PI}};
 const runG={};
 for(const k in runs){const g=new THREE.Group();g.position.set(...runs[k].pos);g.rotation.y=runs[k].rot;scene.add(g);runG[k]=g;
  const ug=new THREE.Group();ug.position.copy(g.position);ug.rotation.y=g.rotation.y;groups.upper.add(ug);runG[k+'u']=ug}
-const toW=(run,u,y,v)=>run==='E'?new THREE.Vector3(W-v,y,u):new THREE.Vector3(W-u,y,D-v);
+const toW=(run,u,y,v)=>run==='E'?new THREE.Vector3(KE-v,y,u):new THREE.Vector3(KE-u,y,D-v);
 function rr(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
 const gcache={};
 function ext(w,h,r,depth,bev){const k=[w,h,r,depth,bev].join();return gcache[k]||(gcache[k]=new THREE.ExtrudeGeometry(rr(w,h,r),{depth,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:4,curveSegments:6}))}
 // cabinet styles taken from the contractor's example kitchens; every front is built in all styles and VAR toggles them
-const VAR=[];const vis=(o,f)=>{VAR.push({o,f});return o};
+const VAR=[];const vis=(o,f)=>{VAR.push({o,f});return o};let curStyle='siyah',curTop='gri';
 const STYLES={
  balon:{n:'Gri balon kapak',d:'Mevcut tasarım · çelik çubuk kulp',front:'balon',hd:'bar',cab:'#a4a6a5',top:'gri',r:.45},
  kasmir:{n:'Kaşmir mat',d:'Düz kapak · siyah düğme kulp',front:'flat',hd:'knob',cab:'#cdc5b6',top:'beyaz',r:.6},
@@ -433,63 +466,179 @@ function front(g,uc,yc,w,h,vf,handle,noG=[]){
 // glass display door (wall units) for the styles that have a vitrine on this unit
 function glassFront(g,uc,yc,w,h,vf,st){const show=x=>x===st,fm=st==='siyah'?mk.frameA:mk.frameB,f=0.028,z=vf+0.012;
  [[w,f,uc,yc+h/2-f/2],[w,f,uc,yc-h/2+f/2],[f,h,uc-w/2+f/2,yc],[f,h,uc+w/2-f/2,yc]].forEach(([a,b,x,y])=>vis(box(a,b,0.024,x,y,z,fm,g),show));
- vis(box(w-2*f,h-2*f,0.004,uc,yc,vf+0.003,mk.inside,g),show); // dark cabinet interior seen through the glass
- [yc,yc+h/2-f-0.012].forEach(y=>vis(box(w-2*f,0.008,0.004,uc,y,vf+0.007,mk.led,g),show)); // LED-lit shelf edges
  vis(box(w-2*f,h-2*f,0.004,uc,yc,z+0.004,mk.smoke,g),show)}
 const VF=CD-0.022;
 function carcass(g,u0,w){box(w,CH-0.1,CD-0.03,u0+w/2,0.1+(CH-0.1)/2,(CD-0.03)/2,mat.cab,g);box(w,0.1,CD-0.08,u0+w/2,0.05,(CD-0.08)/2,mat.plinth,g)}
 const labs=[];
+// ---- opening fronts: doors swing on a hinge, drawers slide out; cabinets are hollow and filled with kitchenware ----
+const OPEN=[],EXTRA=[],innerM=M({color:0xeceae5,roughness:.6}),trayM=M({color:0xd9d7d2,roughness:.5});
+function hollow(g,u0,w,y0,h,d){const t=0.016,uc=u0+w/2; // sides, bottom, top and back; the front is open
+ return [box(t,h,d,u0+t/2,y0+h/2,d/2,mat.cab,g),box(t,h,d,u0+w-t/2,y0+h/2,d/2,mat.cab,g),
+ box(w-2*t,t,d,uc,y0+t/2,d/2,innerM,g),box(w-2*t,t,d,uc,y0+h-t/2,d/2,innerM,g),box(w-2*t,h-2*t,t,uc,y0+h/2,t/2,innerM,g)]}
+// clicking a cabinet's carcass or shelf toggles all of its doors (an open door can end up hidden behind a wall or the fridge)
+function linkDoors(ms,n){const ops=OPEN.slice(-n),cyc=()=>{const to=ops.some(o=>o.to)?0:1;ops.forEach(o=>o.to=to)};ms.forEach(m=>m&&(m.userData.op={cyc}))}
+const shelf=(g,u0,w,y,d)=>box(w-0.032,0.016,d-0.03,u0+w/2,y,(d-0.03)/2,innerM,g);
+function door(g,u0,w,yc,h,vf,handle,left,gl=[]){const hu=left?u0:u0+w,p=new THREE.Group();p.position.set(hu,0,vf);g.add(p);
+ p.userData.op={g:p,k:'door',dir:left?-1:1,t:0,to:0};p.userData.uc=u0+w/2;OPEN.push(p.userData.op);
+ const c=u0+w/2-hu;front(p,c,yc,w-0.003,h,0,handle,gl);gl.forEach(st=>glassFront(p,c,yc,w-0.003,h,0,st))}
+function drawerBox(g,u0,w,yc,h,vf){const D=new THREE.Group();g.add(D);D.userData.op={g:D,k:'drawer',t:0,to:0};D.userData.uc=u0+w/2;OPEN.push(D.userData.op);
+ const uc=u0+w/2;front(D,uc,yc,w,h,vf,'mid');
+ const iw=w-0.07,yb=yc-h/2+0.03,d0=0.04,d1=vf-0.005,dl=d1-d0,hh=Math.min(h-0.07,0.16),t=0.012;
+ box(iw,0.01,dl,uc,yb,(d0+d1)/2,trayM,D);[-1,1].forEach(sg=>box(t,hh,dl,uc+sg*iw/2,yb+hh/2,(d0+d1)/2,trayM,D));box(iw,hh,t,uc,yb+hh/2,d0,trayM,D);
+ return {D,yb:yb+0.005,iw,uc,v:(d0+d1)/2,dl}}
+// kitchenware (run frame: x = along the run, z = out from the wall)
+const ceramM=M({color:0xf7f6f2,roughness:.2}),potM=M({color:0xc9ccd0,metalness:.6,roughness:.25}),panM=M({color:0x2b2c2e,roughness:.4}),
+ cupM=new THREE.MeshStandardMaterial({color:0xdfeff5,transparent:true,opacity:.45,roughness:.05}),woodM=M({color:0xb98a5a,roughness:.6}),blackK=M({color:0x1c1c1d,roughness:.5}),
+ bowlMs=[M({color:0xd8644a,roughness:.3}),M({color:0x6f9bb8,roughness:.3}),M({color:0xe9c46a,roughness:.3})],binM=M({color:0x9fa3a8,roughness:.4}),
+ holeM=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#c9ccd0';x.fillRect(0,0,64,64);x.fillStyle='#3a3c3f';
+  for(let i=0;i<8;i++)for(let j=0;j<8;j++){x.beginPath();x.arc(i*8+4,j*8+4,1.6,0,7);x.fill()}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(4,2);
+  return new THREE.MeshStandardMaterial({map:t,metalness:.5,roughness:.3,side:THREE.DoubleSide})})();
+const mesh=(geo,m,g,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);g.add(o);return o};
+const cyl=(r1,r2,h,m,g,x,y,z,open)=>mesh(new THREE.CylinderGeometry(r1,r2,h,24,1,!!open),m,g,x,y,z);
+const half=(r,m,g,x,y,z,up)=>{const o=mesh(new THREE.SphereGeometry(r,20,10,0,Math.PI*2,Math.PI/2,Math.PI/2),m,g,x,y+(up?r:0),z);if(!up){o.rotation.x=Math.PI;o.position.y=y}else o.position.y=y+r;return o};
+const plates=(g,x,y,z,r,n)=>{for(let i=0;i<n;i++)cyl(r,r*0.8,0.012,ceramM,g,x,y+0.006+i*0.014,z)};
+const bowls=(g,x,y,z,r,n,m)=>{for(let i=0;i<n;i++)half(r,m,g,x,y+r+i*0.025,z,true).rotation.x=Math.PI};
+const cups=(g,x0,x1,y,z)=>{for(let x=x0;x<=x1+1e-6;x+=0.075)cyl(0.032,0.027,0.1,cupM,g,x,y+0.05,z,true)};
+function pot(g,x,y,z,r,h){cyl(r,r,h,potM,g,x,y+h/2,z);cyl(r*1.03,r*1.03,0.01,cupM,g,x,y+h+0.005,z);cyl(0.012,0.012,0.02,blackK,g,x,y+h+0.02,z);[-1,1].forEach(sg=>box(0.03,0.012,0.025,x+sg*(r+0.012),y+h*0.8,z,blackK,g))}
+function pan(g,x,y,z,r){cyl(r,r*0.85,0.045,panM,g,x,y+0.022,z);box(0.025,0.015,Math.min(0.16,0.5-z),x,y+0.04,z+r+Math.min(0.08,0.25-z/2),blackK,g)}
+function colander(g,x,y,z,r){const o=mesh(new THREE.SphereGeometry(r,20,10,0,Math.PI*2,Math.PI/2,Math.PI/2),holeM,g,x,y+r,z);cyl(r*1.08,r*1.08,0.008,potM,g,x,y+r,z,true)}
+const bottle=(g,x,y,z,h,m)=>{cyl(0.035,0.035,h*0.7,m,g,x,y+h*0.35,z);cyl(0.012,0.03,h*0.25,m,g,x,y+h*0.82,z);cyl(0.013,0.013,0.025,blackK,g,x,y+h*0.96,z)};
+const jars=(g,x0,x1,y,z)=>{let i=0;for(let x=x0;x<=x1+1e-6;x+=0.07,i++){cyl(0.028,0.028,0.09,cupM,g,x,y+0.045,z);cyl(0.029,0.029,0.015,bowlMs[i%3],g,x,y+0.097,z)}};
+// flat items in drawers, lying along the depth (z)
+function fork(g,x,y,z){box(0.012,0.004,0.12,x,y,z+0.03,potM,g);[-0.007,0,0.007].forEach(d=>box(0.003,0.004,0.05,x+d,y,z-0.055,potM,g))}
+function spoon(g,x,y,z){box(0.012,0.004,0.12,x,y,z+0.03,potM,g);const b=mesh(new THREE.SphereGeometry(0.02,14,8),potM,g,x,y,z-0.05);b.scale.set(1,0.25,1.4)}
+function knife(g,x,y,z){box(0.016,0.01,0.09,x,y+0.003,z+0.05,blackK,g);box(0.018,0.003,0.11,x,y,z-0.05,potM,g)}
+function spatula(g,x,y,z){const h=cyl(0.008,0.008,0.2,blackK,g,x,y+0.008,z+0.06);h.rotation.x=Math.PI/2;box(0.07,0.004,0.08,x,y+0.004,z-0.08,blackK,g)}
+function ladle(g,x,y,z){const h=cyl(0.007,0.007,0.22,potM,g,x,y+0.03,z+0.05);h.rotation.x=Math.PI/2;half(0.04,potM,g,x,y,z-0.1,false).position.y=y+0.04}
+function woodSpoon(g,x,y,z){const h=cyl(0.007,0.007,0.2,woodM,g,x,y+0.007,z+0.05);h.rotation.x=Math.PI/2;const b=mesh(new THREE.SphereGeometry(0.025,12,8),woodM,g,x,y+0.008,z-0.08);b.scale.set(1,0.3,1.4)}
+function fillDrawer(i,{D,yb,iw,uc,v,dl}){const x0=uc-iw/2+0.03,x1=uc+iw/2-0.03;
+ if(i===0){[[fork,0],[spoon,1],[knife,2],[spoon,3]].forEach(([f,c])=>{const cx=x0+(x1-x0)*(c+0.5)/4;for(let k=-1;k<=1;k++)f(D,cx+k*0.022,yb+0.004+(k+1)*0.002,v)});
+  for(let c=1;c<4;c++)box(0.006,0.04,dl-0.02,x0+(x1-x0)*c/4,yb+0.02,v,trayM,D)} // cutlery organizer
+ else if(i===1){const fs=[spatula,ladle,woodSpoon,spatula,ladle];const n=Math.max(2,Math.floor((x1-x0)/0.09));for(let k=0;k<n;k++)fs[k%fs.length](D,x0+(x1-x0)*(k+0.5)/n,yb,v)}
+ else{const r=Math.min(0.11,(x1-x0)/4-0.01);pot(D,uc-(x1-x0)/4,yb,v,r,0.12);colander(D,uc+(x1-x0)/4,yb,v-0.05,Math.min(0.09,r))}}
+function fillBase(g,u0,w,kind){const uc=u0+w/2,z=0.27,yb=0.1+0.016,ys=0.1+(CH-0.1)/2+0.008;
+ if(kind==='sink'){cyl(0.11,0.1,0.3,binM,g,uc-w/4,yb+0.15,z);bottle(g,uc+w/8,yb,z+0.05,0.26,bowlMs[1]);bottle(g,uc+w/4+0.04,yb,z-0.05,0.22,bowlMs[2]);return}
+ if(w<0.45){[0.12,0.27,0.42].forEach((zz,i)=>{bottle(g,uc,yb,zz,0.3,[bowlMs[2],woodM,cupM][i]);bottle(g,uc,ys,zz,0.25,[cupM,bowlMs[0],woodM][i])});return}
+ const a=uc-w/4,b=uc+w/4,r=Math.min(0.11,w/4-0.02);
+ pot(g,a,yb,z,r,0.14);pan(g,b,yb,z-0.06,r+0.01);pan(g,b,yb+0.05,z-0.06,r-0.01);
+ colander(g,a,ys,z,Math.min(0.1,r));pot(g,b,ys,z,r*0.85,0.1)}
+function fillUpper(g,u0,w,y0,h){const uc=u0+w/2,z=0.16;
+ if(h<0.4){jars(g,u0+0.06,u0+w-0.06,y0+0.016,z);return}
+ const ys=y0+h/2+0.008,a=w>=0.5?uc-w/4:uc,b=w>=0.5?uc+w/4:uc;
+ plates(g,a,y0+0.016,z,Math.min(0.12,w/4),8);if(w>=0.5)plates(g,b,y0+0.016,z,Math.min(0.095,w/4-0.02),10);
+ bowls(g,a,ys,z,0.065,3,bowlMs[0]);if(w>=0.5)cups(g,b-0.06,b+0.06,ys,z);else cups(g,uc,uc,ys,z+0.08)}
 function base(run,u0,w,kind){const g=runG[run],uc=u0+w/2,fh=CH-0.1-0.006,fy=0.1+fh/2;
  if(kind==='dw'){box(w-0.006,CH-0.1,CD-0.03,uc,0.1+(CH-0.1)/2,(CD-0.03)/2,mat.dw,g);box(w,0.1,CD-0.08,uc,0.05,(CD-0.08)/2,mat.plinth,g);
-  box(w-0.01,0.09,0.01,uc,CH-0.05,CD-0.028,mat.black,g);box(0.4,0.02,0.02,uc,CH-0.14,CD-0.01,mat.steel,g);
-  labs.push(['Bulaşık makinesi',toW(run,uc,0.5,CD+0.05)]);return}
- carcass(g,u0,w);
+  box(w-0.01,0.09,0.01,uc,CH-0.05,CD-0.028,mat.black,g);box(0.4,0.02,0.02,uc,CH-0.14,CD-0.01,mat.steel,g);return}
+ if(kind==='blind'||kind==='oven')carcass(g,u0,w);
+ else{var hb=hollow(g,u0,w,0.1,CH-0.1,CD-0.03);box(w,0.1,CD-0.08,uc,0.05,(CD-0.08)/2,mat.plinth,g)}
  if(kind==='blind'){front(g,uc,fy,w,fh,VF,null);return}
- if(kind==='drawer'){const hs=[0.18,0.27,0.31];let y=CH-0.003;hs.forEach(h=>{front(g,uc,y-h/2,w,h,VF,'mid');y-=h+0.003});return}
+ if(kind==='drawer'){const hs=[0.18,0.27,0.31];let y=CH-0.003;hs.forEach((h,i)=>{fillDrawer(i,drawerBox(g,u0,w,y-h/2,h,VF));y-=h+0.003});return}
  if(kind==='oven'){front(g,uc,0.1+0.075,w,0.144,VF,'mid');
   const oy=0.1+0.15+0.3;box(w-0.006,0.595,0.02,uc,oy,VF+0.01,mat.black,g);box(w-0.12,0.32,0.005,uc,oy-0.05,VF+0.022,mat.blackG,g);
-  box(w-0.1,0.02,0.02,uc,oy+0.21,VF+0.05,mat.steel,g);box(w-0.01,0.07,0.006,uc,oy+0.26,VF+0.022,mat.blackG,g);
-  labs.push(['Ankastre fırın (siyah)',toW(run,uc,0.45,CD+0.08)]);return}
- const n=w>=0.75?2:1;for(let i=0;i<n;i++){const dw=w/n;front(g,u0+dw*i+dw/2,fy,dw-0.003,fh,VF,'top')}
- if(kind==='sink')labs.push(['Siyah evye',toW(run,uc,1.1,0.3)]);}
+  box(w-0.1,0.02,0.02,uc,oy+0.21,VF+0.05,mat.steel,g);box(w-0.01,0.07,0.006,uc,oy+0.26,VF+0.022,mat.blackG,g);return}
+ const sb=kind==='door'?shelf(g,u0,w,0.1+(CH-0.1)/2,CD-0.03):null;
+ fillBase(g,u0,w,kind);
+ const n=w>=0.75?2:1;for(let i=0;i<n;i++){const dw=w/n;door(g,u0+dw*i,dw,fy,fh,VF,'top',n===2?i===0:u0>0.7)}linkDoors([...hb,sb],n)}
 function upper(run,u0,w,y0,h,kind,gl=[]){const g=runG[run+'u'],uc=u0+w/2,UD=0.35;
- box(w,h,UD-0.03,uc,y0+h/2,(UD-0.03)/2,mat.cab,g);
- if(kind==='blind')return;
- const n=w>=0.75?2:1;for(let i=0;i<n;i++){const dw=w/n,c=u0+dw*i+dw/2;front(g,c,y0+h/2,dw-0.003,h-0.004,UD-0.022,'bot',gl);
-  gl.forEach(st=>glassFront(g,c,y0+h/2,dw-0.003,h-0.004,UD-0.022,st))}}
+ if(kind==='blind'){box(w,h,UD-0.03,uc,y0+h/2,(UD-0.03)/2,mat.cab,g);return}
+ const hb=hollow(g,u0,w,y0,h,UD-0.03),sb=h>0.5?shelf(g,u0,w,y0+h/2,UD-0.03):null;
+ if(gl.length){const show=st=>gl.includes(st);vis(box(w-0.034,h-0.034,0.004,uc,y0+h/2,0.019,mk.inside,g),show); // dark back seen through the glass
+  [y0+h/2+0.012,y0+h-0.03].forEach(y=>vis(box(w-0.034,0.008,0.004,uc,y,UD-0.06,mk.led,g),show))}                  // LED-lit shelf edges
+ fillUpper(g,u0,w,y0,h);
+ const n=w>=0.75?2:1;for(let i=0;i<n;i++){const dw=w/n;door(g,u0+dw*i,dw,y0+h/2,h-0.004,UD-0.022,'bot',n===2?i===0:u0>0.7,gl)}linkDoors([...hb,sb],n)}
+// door / drawer animation
+{let last=performance.now();const tick=now=>{requestAnimationFrame(tick);const dt=Math.min(0.05,(now-last)/1000);last=now;
+ [...OPEN,...EXTRA].forEach(o=>{if(o.t===o.to)return;o.t=o.to>o.t?Math.min(o.to,o.t+dt*2.2):Math.max(o.to,o.t-dt*2.2);const e=o.t*o.t*(3-2*o.t);
+  if(o.k==='leaf'){o.g.rotation.z=o.dir*(1-e)*Math.PI/2;if(o.shift)o.shift.position.x=o.base+0.27*e}
+  else if(o.k==='door')o.g.rotation.y=o.dir*e*1.6;else o.g.position.z=e*0.4})};requestAnimationFrame(tick)}
 
-// East run (u = z from window wall)
-[[0,0.3,'door'],[0.3,0.8,'sink'],[1.1,0.6,'dw'],[1.7,0.7,'drawer'],[2.4,0.6,'door']].forEach(([u,w,k])=>base('E',u,w,k));
-// South run (u from east corner)
-[[0,0.6,'blind'],[0.6,0.6,'oven'],[1.2,0.6,'door']].forEach(([u,w,k])=>base('S',u,w,k));
-// countertops
-const topE=box(CD+0.02,0.04,D,W-(CD+0.02)/2,TOP-0.02,D/2,mat.top);
-const topS=box(1.8-CD-0.02,0.04,CD+0.02,W-1.8+(1.8-CD-0.02)/2,TOP-0.02,D-(CD+0.02)/2,mat.topS=mat.top.clone());
-// black sink + faucet (E run u 0.3–1.1)
-{const g=runG.E;box(0.76,0.012,0.48,0.7,TOP+0.006,0.32,mat.black,g);box(0.4,0.004,0.36,0.58,TOP+0.013,0.33,mat.blackG,g);box(0.24,0.004,0.36,0.93,TOP+0.013,0.33,mat.ring,g);
- const c=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.022,0.32,16),mat.black);c.position.set(0.58,TOP+0.16,0.07);g.add(c);
- box(0.03,0.03,0.2,0.58,TOP+0.31,0.16,mat.black,g)}
-// black hob (S run u 1.2–1.8)
-{const g=runG.S;box(0.58,0.008,0.51,0.9,TOP+0.004,0.3,mat.blackG,g);
- [[0.78,0.2,0.09],[1.02,0.2,0.07],[0.78,0.42,0.07],[1.02,0.42,0.09]].forEach(([u,v,r])=>{const m=new THREE.Mesh(new THREE.TorusGeometry(r,0.003,6,40),mat.ring);m.rotation.x=Math.PI/2;m.position.set(u,TOP+0.009,v);g.add(m)});
- labs.push(['Ocak (siyah)',toW('S',0.9,TOP+0.12,0.3)])}
-// black hood
-{const g=runG.S;box(0.6,0.1,0.5,0.9,1.61,0.25,mat.black,g);box(0.58,0.004,0.48,0.9,1.558,0.25,mat.blackG,g);box(0.6,0.12,0.012,0.9,1.62,0.505,mat.blackG,g);box(0.3,0.3,0.25,0.9,1.81,0.125,mat.black,g);
- labs.push(['Davlumbaz (siyah)',toW('S',0.9,1.75,0.55)])}
-// uppers
-// vitrines: one glass unit near the corner (white gloss), two glass units mid-run (black gola)
-[[0,0.6],[0.6,0.6,['siyah']],[1.2,0.6,['siyah']],[1.8,0.6],[2.4,0.6,['beyaz']]].forEach(([u,w,gl])=>upper('E',u,w,1.5,0.72,undefined,gl));
-box(0.35,0.72,0.25,W-0.175,1.86,3.125,mat.cab,groups.upper);
-upper('S',0,0.6,1.5,0.72,'blind');upper('S',0.6,0.6,1.96,0.26);upper('S',1.2,0.6,1.5,0.72);upper('S',1.8,0.7,1.95,0.27);
+// ---- kitchen layout: data-driven, so cabinets can be added, removed, switched off (pasif) and reordered ----
+// each run has a lower (lo) and an upper (up) list, packed from the run start (east: window wall, south: the corner)
+// on the south run a column whose lower AND upper unit are both off is closed up, so the units after it and the fridge slide toward the corner
+const KL={};[['sink','Siyah evye'],['dw','Bulaşık makinesi'],['oven','Ankastre fırın (siyah)'],['hob','Ocak (siyah)'],['hood','Davlumbaz (siyah)']].forEach(([k,t])=>{
+ const g=new THREE.Object3D();g.userData.kit=1;g.visible=false;scene.add(g);KL[k]={p:new THREE.Vector3(),g};labs.push([t,KL[k].p,g])});
+KL.fridge={p:new THREE.Vector3()};labs.push(['Buzdolabı',KL.fridge.p,groups.fridge]);
+const FW=0.66,LIM={E:{lo:D-CD,up:D-0.35},S:{lo:KE-FW-0.02,up:KE-FW-0.02}};
+const it=(k,w,gl)=>({k,w,gl:gl||[],off:false}),off=x=>(x.off=true,x);
+const KIT0=()=>({E:{lo:[it('door',.3),it('sink',.8),it('dw',.6),it('drawer',.7),it('oven',.6)],up:[it('door',.6),it('door',.6,['siyah']),it('door',.6,['siyah']),it('door',.6,['beyaz']),it('door',.6)]},
+ S:{lo:[it('door',.6),it('door',.6),off(it('door',.6))],up:[it('blind',.6),it('door',.6),off(it('door',.6))]}}); // default: last south column switched off
+const LO_T=['door','drawer','sink','dw','oven','blind'],UP_T=['door','glass','blind'];
+function kitOk(k){try{return['E','S'].every(r=>['lo','up'].every(l=>Array.isArray(k[r][l])&&k[r][l].every(x=>(l==='lo'?LO_T:UP_T).includes(x.k)&&x.w>=0.2&&x.w<=1.2&&Array.isArray(x.gl))))}catch(e){return false}}
+let kit=(()=>{const v=store.get('kit3',null);return v&&kitOk(v)?v:KIT0()})();
+const kitG=new THREE.Group(),kitUG=new THREE.Group(),fridgeG=new THREE.Group();scene.add(kitG);groups.upper.add(kitUG);groups.fridge.add(fridgeG);
+let SPS=1.8,spS=null,kitReady=false,topLen={E:D,S:1.2},LT=Object.assign({t:true,l:true,b:[true,true]},store.get('lt2',{}));
+const kLedM=M({color:0xfff2d0,emissive:0xffcf7a,emissiveIntensity:1.2}),ledLights=[];
+// positions: [{...item,u}] for every item of a run's layer, after closing up the empty columns of the south run
+function kitLayout(r){const pos={};['lo','up'].forEach(l=>{let u=0;pos[l]=kit[r][l].map(x=>{const o={x,u};u+=x.w;return o})});
+ if(r==='S'){const gaps=pos.lo.filter(a=>a.x.off&&pos.up.some(b=>b.x.off&&Math.abs(b.u-a.u)<1e-3&&Math.abs(b.x.w-a.x.w)<1e-3)).map(a=>[a.u,a.x.w]);
+  ['lo','up'].forEach(l=>pos[l].forEach(o=>{o.gone=gaps.some(([g,w])=>Math.abs(g-o.u)<1e-3&&Math.abs(w-o.x.w)<1e-3);o.u-=gaps.filter(([g,w])=>g+w<=o.u+1e-3).reduce((s,[,w])=>s+w,0)}));
+  ['lo','up'].forEach(l=>pos[l]=pos[l].filter(o=>!o.gone))}
+ const end=l=>pos[l].reduce((m,o)=>Math.max(m,o.u+o.x.w),0);pos.loEnd=end('lo');pos.upEnd=end('up');return pos}
+const runUsed=(r,l)=>kit[r][l].reduce((s,x)=>s+x.w,0);
+['lo','up'].forEach(l=>{while(kit.S[l].length>1&&runUsed('S',l)>LIM.S[l]+1e-6)kit.S[l].pop()}); // a narrower kitchen drops the last south units that no longer fit
+function clearG(g){for(const c of [...g.children]){g.remove(c);c.traverse(o=>{if(o.isLight)o.dispose&&o.dispose()})}}
+function buildKitchen(){
+ OPEN.length=0;['E','S','Eu','Su'].forEach(k=>clearG(runG[k]));[kitG,kitUG,fridgeG].forEach(clearG);
+ for(let i=VAR.length-1;i>=0;i--){let o=VAR[i].o;while(o.parent)o=o.parent;if(o!==scene)VAR.splice(i,1)} // drop fronts that were just removed
+ Object.values(KL).forEach(o=>o.g&&(o.g.visible=false));ledLights.length=0;
+ const P={E:kitLayout('E'),S:kitLayout('S')},hoods={E:[],S:[]};
+ ['E','S'].forEach(r=>P[r].lo.forEach(({x,u})=>{if(x.off)return;const uc=u+x.w/2,g=runG[r];base(r,u,x.w,x.k);
+  if(x.k==='sink'){const sw=Math.min(x.w-0.04,0.76),two=sw>=0.7,fu=two?uc-0.12:uc;
+   box(sw,0.012,0.48,uc,TOP+0.006,0.32,mat.black,g);
+   if(two){box(0.4,0.004,0.36,uc-0.12,TOP+0.013,0.33,mat.blackG,g);box(0.24,0.004,0.36,uc+0.23,TOP+0.013,0.33,mat.ring,g)}else box(sw-0.08,0.004,0.36,uc,TOP+0.013,0.33,mat.blackG,g);
+   const c=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.022,0.32,16),mat.black);c.position.set(fu,TOP+0.16,0.07);g.add(c);box(0.03,0.03,0.2,fu,TOP+0.31,0.16,mat.black,g);
+   if(!KL.sink.g.visible){KL.sink.g.visible=true;KL.sink.p.copy(toW(r,uc,1.1,0.3))}}
+  if(x.k==='dw'&&!KL.dw.g.visible){KL.dw.g.visible=true;KL.dw.p.copy(toW(r,uc,0.5,CD+0.05))}
+  if(x.k==='oven'){ // hob on the worktop and the hood above, both follow the oven
+   box(Math.min(0.58,x.w-0.02),0.008,0.51,uc,TOP+0.004,0.3,mat.blackG,g);
+   [[-0.12,0.2,0.09],[0.12,0.2,0.07],[-0.12,0.42,0.07],[0.12,0.42,0.09]].forEach(([du,v,rr])=>{const m=new THREE.Mesh(new THREE.TorusGeometry(rr,0.003,6,40),mat.ring);m.rotation.x=Math.PI/2;m.position.set(uc+du,TOP+0.009,v);g.add(m)});
+   const hw=Math.min(0.6,x.w);box(hw,0.1,0.5,uc,1.61,0.25,mat.black,g);box(hw-0.02,0.004,0.48,uc,1.558,0.25,mat.blackG,g);box(hw,0.12,0.012,uc,1.62,0.505,mat.blackG,g);box(0.3,0.3,0.25,uc,1.81,0.125,mat.black,g);
+   hoods[r].push([u,u+x.w]);
+   if(!KL.oven.g.visible){[['oven',0.45,CD+0.08],['hob',TOP+0.12,0.3],['hood',1.75,0.55]].forEach(([k,y,v])=>{KL[k].g.visible=true;KL[k].p.copy(toW(r,uc,y,v))})}}}));
+ // wall units: a unit over a hood becomes a short one above it; an LED strip and a soft down-light under every full-height unit
+ ['E','S'].forEach(r=>P[r].up.forEach(({x,u})=>{if(x.off)return;const g=runG[r+'u'],uc=u+x.w/2;
+  if(hoods[r].some(([a,b])=>u<b-0.05&&u+x.w>a+0.05)){upper(r,u,x.w,1.96,0.26);return}
+  upper(r,u,x.w,1.5,0.72,x.k==='blind'?'blind':undefined,x.k==='glass'?['siyah','beyaz']:x.gl);
+  const m=box(x.w-0.04,0.006,0.012,uc,1.496,0.3,kLedM,g);m.castShadow=false;
+  const L=new THREE.SpotLight(0xffd690,1.1,1.5,1.2,0.85,1.2);L.position.set(uc,1.48,0.28);L.target.position.set(uc,TOP,0.28);L.visible=LT.l;g.add(L,L.target);ledLights.push(L)}));
+ // corner filler between the east wall units and the south corner unit
+ if(P.E.upEnd>D-0.62&&P.E.upEnd<D-0.36&&P.S.up.some(o=>o.u<0.01&&!o.x.off))box(0.35,0.72,D-0.35-P.E.upEnd,KE-0.175,1.86,(P.E.upEnd+D-0.35)/2,mat.cab,kitUG);
+ // worktops: east from the window wall to the corner (when the south run has a corner unit), south from the corner to its last lower unit
+ const corner=P.S.lo.some(o=>o.u<0.01),sEnd=P.S.loEnd,eEnd=corner?D:P.E.loEnd,eStart=P.E.loEnd>0?0:(corner?D-(CD+0.02):0);
+ topLen.E=Math.max(eEnd-eStart,0);topLen.S=Math.max(sEnd-(CD+0.02),0);
+ if(topLen.E>0.01)box(CD+0.02,0.04,topLen.E,KE-(CD+0.02)/2,TOP-0.02,(eStart+eEnd)/2,mat.top,kitG);
+ if(topLen.S>0.01)box(topLen.S,0.04,CD+0.02,KE-sEnd+topLen.S/2,TOP-0.02,D-(CD+0.02)/2,mat.topS,kitG);
+ // fridge right after the south run, with a short unit above it
+ {const u0=Math.min(Math.max(P.S.loEnd,P.S.upEnd)+0.02,KE-FW),fd=0.66,fh=1.86,uc=u0+FW/2,g=new THREE.Group();g.position.set(KE,0,D);g.rotation.y=Math.PI;fridgeG.add(g);
+  box(FW,fh,fd,uc,fh/2,fd/2,mat.fridge,g);box(FW-0.02,0.005,0.004,uc,1.2,fd+0.002,mat.black,g);box(0.02,0.5,0.02,u0+0.07,1.45,fd+0.02,mat.steel,g);box(0.02,0.4,0.02,u0+0.07,0.85,fd+0.02,mat.steel,g);
+  KL.fridge.p.copy(toW('S',uc,fh+0.12,fd/2));kit.f=u0;if(!kit.fOff)upper('S',u0-0.02,0.7,1.95,0.27)} // short unit above the fridge, can be switched off
+ skirt('x',D,0,KE-kit.f-FW,-1,kitG); // süpürgelik on the free part of the south wall
+ // south backsplash follows the south run
+ SPS=sEnd;if(spS){spS.geometry.dispose();spS.geometry=new THREE.PlaneGeometry(Math.max(SPS,0.01),1.5-TOP);spS.position.x=KE-SPS/2;spS.visible=SPS>0.01}
+ if(kitReady){setStyle(curStyle,false);setTop(curTop);if(DATA)applyWall(cur('wall'));updDims();kitNotes()}}
+mat.topS=mat.top.clone();buildKitchen();
 
 // backsplash planes
-const spE=new THREE.Mesh(new THREE.PlaneGeometry(D,1.5-TOP),mat.splash);spE.rotation.y=-Math.PI/2;spE.position.set(W-0.003,(TOP+1.5)/2,D/2);scene.add(spE);
-const SPS=1.8;const spS=new THREE.Mesh(new THREE.PlaneGeometry(SPS,1.5-TOP),mat.splash.clone());spS.rotation.y=Math.PI;spS.position.set(W-SPS/2,(TOP+1.5)/2,D-0.003);scene.add(spS);
+const spE=new THREE.Mesh(new THREE.PlaneGeometry(D,1.5-TOP),mat.splash);spE.rotation.y=-Math.PI/2;spE.position.set(KE-0.003,(TOP+1.5)/2,D/2);scene.add(spE);
+spS=new THREE.Mesh(new THREE.PlaneGeometry(SPS,1.5-TOP),mat.splash.clone());spS.rotation.y=Math.PI;spS.position.set(KE-SPS/2,(TOP+1.5)/2,D-0.003);scene.add(spS);
 
-// fridge on west wall
-{const g=new THREE.Group();g.position.set(W,0,D);g.rotation.y=Math.PI;groups.fridge.add(g);const u0=1.82,fw=0.66,fd=0.66,fh=1.86,uc=u0+fw/2;
- box(fw,fh,fd,uc,fh/2,fd/2,mat.fridge,g);box(fw-0.02,0.005,0.004,uc,1.2,fd+0.002,mat.black,g);box(0.02,0.5,0.02,u0+0.07,1.45,fd+0.02,mat.steel,g);box(0.02,0.4,0.02,u0+0.07,0.85,fd+0.02,mat.steel,g);
- labs.push(['Buzdolabı',toW('S',uc,fh+0.12,fd/2),groups.fridge])}
+// IKEA HAUGA drop-leaf table (beyaz, 74 x 55 cm closed, 82 / 109 cm with one / both leaves, 75 cm high) against the entrance wall,
+// with two white wooden chairs; click a leaf to fold it up or down (the wall-side leaf pushes the table 27 cm into the room)
+const tableG=new THREE.Group();scene.add(tableG);const photoTex=new THREE.TextureLoader().load('media/aile_tablo.webp');
+{const wM=M({color:0xf2f1ec,roughness:.45}),TH=0.75,tt=0.025,TW=0.74,TC=0.55,LW=0.27,zc=1.05,x0=0.06,tg=new THREE.Group();tg.position.x=x0;tableG.add(tg);
+ const topM=box(TC,tt,TW,TC/2,TH-tt/2,zc,wM,tg);box(TC-0.06,0.07,TW-0.08,TC/2,TH-tt-0.035,zc,wM,tg);                      // top and apron
+ [[0.035,zc-TW/2+0.04],[TC-0.035,zc-TW/2+0.04],[0.035,zc+TW/2-0.04],[TC-0.035,zc+TW/2-0.04]].forEach(([x,z])=>box(0.045,TH-tt,0.045,x,(TH-tt)/2,z,wM,tg));
+ [[TC,-1,null],[0,1,tg]].forEach(([hx,dir,shift])=>{const p=new THREE.Group();p.position.set(hx,TH-tt/2,zc);tg.add(p);
+  const lf=box(LW,tt,TW-0.004,-dir*LW/2,0,0,wM,p);lf.castShadow=true;
+  const op={g:p,k:'leaf',dir,t:0,to:0,shift,base:x0};p.userData.op=op;EXTRA.push(op);p.rotation.z=dir*Math.PI/2});
+ const [L1,L2]=EXTRA.slice(-2);topM.userData.op={cyc:()=>{if(!L1.to)L1.to=1;else if(!L2.to)L2.to=1;else L1.to=L2.to=0}}; // click the top: 55 → 82 → 109 → 55 cm
+ // HAUGA-style chair: white wood, four legs, seat, curved top rail on three spindles
+ const chair=(z,face)=>{const g=new THREE.Group();g.position.set(x0+TC/2,0,z);g.rotation.y=face;tableG.add(g);
+  box(0.42,0.03,0.42,0,0.45,0,wM,g);[[-0.18,-0.18],[0.18,-0.18],[-0.18,0.18],[0.18,0.18]].forEach(([x,zz])=>box(0.035,0.45,0.035,x,0.225,zz,wM,g));
+  [-0.12,0,0.12].forEach(x=>box(0.02,0.32,0.02,x,0.62,0.19,wM,g));box(0.42,0.07,0.03,0,0.8,0.19,wM,g);[-0.18,0.18].forEach(x=>box(0.035,0.4,0.035,x,0.65,0.19,wM,g))};
+ chair(zc-TW/2-0.2,Math.PI);chair(zc+TW/2+0.2,0); // backs away from the table
+ labs.push(['Mutfak masası (IKEA HAUGA)',new THREE.Vector3(x0+TC/2,TH+0.15,zc)])}
 
 // balcony enclosures, built along a polyline of [x,z] points on the balcony's outer edge
 const segEach=(pts,par,f)=>{for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
@@ -533,12 +682,22 @@ const balG={rail:new THREE.Group(),cam:new THREE.Group(),pvc:new THREE.Group()};
   box(0.06,0.04,0.004,0,y0+0.19,-0.307,lcd,g);
   oval(0.014,1,0,y0+0.42,-0.302,mat.black); // flame sight hole
   [-0.12,-0.04,0.04,0.12].forEach(x=>box(0.022,0.16,0.022,x,y0-0.08,-0.08,mat.steel,g))} // pipes under the boiler
- labs.push(['Kombi (balkonda)',new THREE.Vector3(1.71,2.2,-T-0.15)],['Balkon',new THREE.Vector3(1.0,0.3,-0.75)])}
+ // flue (baca): up from the top of the boiler, an elbow, then sideways (east) through the upper pane of the side window, 50 cm out
+ {const KX=1.71,y=2.33,zc=-T-0.15,top=1.95,R=0.05,xEdge=BW,xEnd=xEdge+0.5,g=new THREE.Group();scene.add(g);
+  const cyl=(r,len,m)=>new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,28),m),along=(o,x0,x1)=>{o.rotation.z=Math.PI/2;o.position.set((x0+x1)/2,y,zc);g.add(o);return o};
+  box(0.16,0.02,0.16,KX,top+0.01,zc,mat.boiler,g);                                    // flange on the boiler
+  const v=cyl(R,y-0.07-top,mat.boiler);v.position.set(KX,(top+y-0.07)/2,zc);g.add(v);  // vertical pipe
+  const el=new THREE.Mesh(new THREE.TorusGeometry(0.07,R,14,24,Math.PI/2),mat.boiler);el.rotation.z=Math.PI/2;el.position.set(KX+0.07,y-0.07,zc);g.add(el); // 90° elbow
+  along(cyl(R,xEdge+0.02-(KX+0.07),mat.boiler),KX+0.07,xEdge+0.02);                  // inside the balcony
+  along(cyl(0.042,xEnd-xEdge,mat.boiler),xEdge,xEnd);                                 // outside, 50 cm
+  along(cyl(0.047,0.03,mat.ring),xEnd-0.015,xEnd+0.015);                              // end cap
+  [balG.pvc,balG.cam].forEach(bg=>{const c=cyl(0.095,0.02,mat.black);c.rotation.z=Math.PI/2;c.position.set(xEdge,y,zc);bg.add(c)})} // black collar in the glass
+ labs.push(['Kombi (balkonda)',new THREE.Vector3(1.71,2.2,-T-0.15)],['Kombi bacası',new THREE.Vector3(BW+0.25,2.5,-T-0.15)],['Balkon',new THREE.Vector3(1.0,0.3,-0.75)])}
 
-labs.push(['Pencere',new THREE.Vector3(1.8,2.45,0),northG],['Balkon kapısı',new THREE.Vector3(0.65,2.25,0),northG],['Petek',new THREE.Vector3(1.75,0.6,0.35),northG],['Giriş kapısı',new THREE.Vector3(0.05,2.3,(DZ0+DZ1)/2),westG]);
-const dims=[['3,00 m',new THREE.Vector3(W/2,0.02,D+0.45)],['3,60 m',new THREE.Vector3(-0.55,0.02,D/2)],['Sağ kol ≈3,60 m',new THREE.Vector3(W-CD-0.12,TOP+0.06,2.2)],['Güney kolu ≈1,80 m + buzdolabı',new THREE.Vector3(2.0,TOP+0.06,D-CD-0.12)],['Giriş önü boş ≈50 cm',new THREE.Vector3(0.25,0.05,D-0.3)],['Kapı 80 cm',new THREE.Vector3(0.25,0.03,(DZ0+DZ1)/2)]];
+labs.push(['Pencere',new THREE.Vector3(1.8,2.45,0),northG],['Balkon kapısı',new THREE.Vector3(BD0+0.4,2.25,0),northG],['Petek',new THREE.Vector3(1.75,0.6,0.35),northG],['Giriş kapısı',new THREE.Vector3(0.05,2.3,(DZ0+DZ1)/2),westG]);
+const dims=[[(KE).toFixed(2).replace('.',',')+' m',new THREE.Vector3(KE/2,0.02,D+0.45)],['3,60 m',new THREE.Vector3(-0.55,0.02,D/2)],['Sağ kol',new THREE.Vector3(KE-CD-0.12,TOP+0.06,2.2)],['Güney kolu',new THREE.Vector3(2.0,TOP+0.06,D-CD-0.12)],['Giriş önü boş',new THREE.Vector3(0.25,0.05,D-0.3)],['Kapı 80 cm',new THREE.Vector3(0.25,0.03,(DZ0+DZ1)/2)]];
 const dl=new THREE.LineBasicMaterial({color:0xff4f00}),dimG=new THREE.Group();dimG.visible=false;scene.add(dimG);
-[[[0,0.01,D+0.4],[W,0.01,D+0.4]],[[-0.5,0.01,0],[-0.5,0.01,D]],[[0.12,0.02,DZ0],[0.12,0.02,DZ1]]].forEach(([a,b])=>dimG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a),new THREE.Vector3(...b)]),dl)));
+[[[0,0.01,D+0.4],[KE,0.01,D+0.4]],[[-0.5,0.01,0],[-0.5,0.01,D]],[[0.12,0.02,DZ0],[0.12,0.02,DZ1]]].forEach(([a,b])=>dimG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a),new THREE.Vector3(...b)]),dl)));
 
 // ---- whole house: layout from the owner's sketch (grid sketch, not to scale; sizes are estimates) ----
 // x east, z south. Kitchen x 0..3, z 0..3.6 (window+balcony on north, door on west wall).
@@ -575,13 +734,13 @@ const XA=-2.25,XK=-1.25,XS=-7.0,XT=2.125,XE=6.5,XR2=3.25,XR3=-3.75; // antre wes
 const ZW=5.1,ZB=7.1,ZR=8.1,ZE=11.6,Z1=4.6; // WC/banyo, banyo/corridor, rooms line, south facade, 1. oda north
 const HB={x0:XS-1.5,x1:XE,z0:-1.5,z1:ZE};
 // kitchen (its own full-height walls are hidden in this view)
-hwX(-T/2,0,W,[[0.25,1.05]],[[1.2,2.4]]);hwZ(W+T/2,0,D);hwZ(-T/2,0,D,[[DZ0,DZ1]]); // on the kitchen's own wall lines, behind the backsplash
+hwX(-T/2,0,KE,[[BD0,BD1]],[[WX0,WX1]]);hwZ(KE+T/2,0,D);hwZ(-T/2,0,D,[[DZ0,DZ1]]); // on the kitchen's own wall lines, behind the backsplash
 // kitchen balcony: building wall on its west side, cut down like the other walls
 box(T,HC,BDW,-T/2,HC/2,-T-BDW/2,hwall,house);
 // antre: entrance door in the north wall, radiator to its right; salon door + corridor opening in the south wall
 hwX(-T/2,XA,0,[[-1.95,-1.05]]);hwZ(XA,0,D);
 box(0.5,0.55,0.08,-0.5,0.42,0.12,mat.white,house);
-hwX(D,XS,-T/2,[[-2.1,-1.4],[-1.15,-0.1]]); // salon: windows only on the balcony sidehwX(D+T/2,0,XT,[],[],WH);hwX(D+T/2,XT,W);
+/* salon: windows only on the balcony side */ hwX(D,XS,-T/2,[[-2.1,-1.4],[-1.15,-0.1]]);hwX(D+T/2,0,KE,[],[],WH); // kitchen / tuvalet wall up to the ceiling, so the south units do not hang in the air
 // tuvalet + banyo east of the corridor, upper corridor between banyo and the rooms
 /* WC east wall starts behind the kitchen wall so its end does not poke through the backsplash */ hwZ(XT,D+T/2,ZW,[],[],WH);hwX(ZW,0,W,[],[],WH);hwX(ZB,0,W,[[0.35,1.1]],[],WH);
 hwZ(0,D,ZW,[[4.0,4.75]],[],WH);hwZ(0,ZW,ZB,[],[],WH);
@@ -701,11 +860,17 @@ function vanityPurus(cx,z0,zw){
 {const xe=XT-T/2;wcHung(xe,4.35,Math.PI/2);
  vanityConza(0.9,D+T,D+T/2)}
 // room names (as in the sketch) with approximate areas
-[['Mutfak',[[0,0,W,D]]],['Antre',[[XA,0,0,D]]],['Koridor',[[XK,D,0,ZR],[0,ZB,W,ZR]]],['Salon',[[XS,D,XK,ZR]]],['1. oda',[[W,Z1,XE,ZR]]],
+[['Mutfak',[[0,0,KE,D]]],['Antre',[[XA,0,0,D]]],['Koridor',[[XK,D,0,ZR],[0,ZB,W,ZR]]],['Salon',[[XS,D,XK,ZR]]],['1. oda',[[W,Z1,XE,ZR]]],
  ['2. oda',[[-0.25,ZR,XR2,ZE]]],['3. oda',[[XR3,ZR,-0.25,ZE]]],['Tuvalet',[[0,D,XT,ZW]]],['Banyo',[[0,ZW,W,ZB]]]]
  .forEach(([n,rs])=>{const a=rs.reduce((s,[x0,z0,x1,z1])=>s+(x1-x0)*(z1-z0),0),[x0,z0,x1,z1]=rs[0];
   houseLabs.push([`${n} ≈${a.toFixed(0)} m²`,(n==='Koridor'?new THREE.Vector3(1.5,0.15,7.6):new THREE.Vector3((x0+x1)/2,0.15,(z0+z1)/2))])});
 houseLabs.push(['Giriş kapısı',new THREE.Vector3(-1.5,0.15,0.45)],['Salon balkonu',new THREE.Vector3(XS-0.85,0.15,5.85)],['Mutfak balkonu',new THREE.Vector3(1.0,0.15,-0.7)]);
+// banyo + tuvalet: a round black surface-mounted LED panel in the middle of each ceiling (warm light)
+const bathLampBody=M({color:0x151617,roughness:.45}),bathLamps=[];
+[[XT/2,(D+ZW)/2],[W/2,(ZW+ZB)/2]].forEach(([x,z])=>{
+ const b=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.15,0.045,40),bathLampBody);b.position.set(x,WH-0.0225,z);house.add(b);
+ const lm=M({color:0xfff4dc,emissive:0xffcf7a,emissiveIntensity:1}),d=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.13,0.004,40),lm);d.position.set(x,WH-0.047,z);house.add(d);
+ const l=new THREE.PointLight(0xffc46e,1.2,3.2,2);l.position.set(x,WH-0.15,z);house.add(l);b.userData.lamp=d.userData.lamp=bathLamps.length;bathLamps.push({m:lm,l})});
 // ---- focus views: the banyo or the tuvalet on its own ----
 // Each room's meshes also go on their own render layer; the camera then shows only that layer.
 const ROOMS={bath:{x0:0,z0:ZW,x1:W,z1:ZB},wc:{x0:0,z0:D,x1:XT,z1:ZW}},LAYER={bath:1,wc:2};
@@ -718,6 +883,20 @@ house.updateMatrixWorld(true);
    halfWall.push({o,y0:bb.min.y,y1:bb.max.y,py:o.position.y,sy:o.scale.y})})}
 scene.traverse(o=>{if(o.isLight)o.layers.enableAll()});
 renderer.localClippingEnabled=true;
+// süpürgelik only in the mutfak, antre and koridor (added after the room layers, so they never show in the banyo / tuvalet views)
+skirt('x',0,0,KE-CD,1,northG,[[BD0,BD1]]);skirt('z',0,0,D,1,westG,[[DZ0,DZ1]]);                 // mutfak, own walls (kitchen view)
+skirt('x',0,0,KE-CD,1,house,[[BD0,BD1]]);skirt('z',0,0,D,1,house,[[DZ0,DZ1]]);                   // mutfak in the house views
+ // the framed photo lives with the west wall (kitchen view) and with the house walls, so it hides whenever its wall is hidden
+ [westG,house].forEach(wg=>{const zc=1.05,fw=0.46,fh=0.6,fy=1.5,fr=M({color:0x2a2420,roughness:.5}),pic=new THREE.Group();pic.position.set(0.012,fy,zc);pic.rotation.y=Math.PI/2;wg.add(pic);
+  const tex=photoTex;
+  box(fw+0.06,fh+0.06,0.02,0,0,0,fr,pic);box(fw+0.01,fh+0.01,0.004,0,0,0.011,M({color:0xf5f2ea}),pic);       // frame and mat
+  const ph=new THREE.Mesh(new THREE.PlaneGeometry(fw-0.04,fh-0.04),new THREE.MeshStandardMaterial({map:tex,roughness:.6}));ph.position.z=0.0135;pic.add(ph)}); // the photo
+skirt('x',0,XA+T/2,-T,1,house,[[-1.95,-1.05]]);skirt('z',XA+T/2,0,D-T/2,1,house);                // antre: north (entrance door), west
+skirt('z',-T,0,D-T/2,-1,house,[[DZ0,DZ1]]);skirt('x',D-T/2,XA+T/2,-T,-1,house,[[-2.1,-1.4],[-1.15,-0.1]]); // antre: kitchen wall, south
+skirt('z',XK+T/2,D+T/2,ZR-T/2,1,house);skirt('x',D+T/2,XK+T/2,-T/2,1,house,[[-1.15,-0.1]]);      // koridor: west, north
+skirt('z',-T/2,D+T/2,ZB+T/2,-1,house,[[4.0,4.75]]);                                              // koridor: tuvalet / banyo side
+skirt('x',ZB+T/2,T/2,W-T/2,1,house,[[0.35,1.1]]);skirt('z',W-T/2,ZB+T/2,ZR-T/2,-1,house,[[7.2,7.95]]); // lower koridor: banyo side, 1. oda side
+skirt('x',ZR-T/2,XK+T/2,W-T/2,-1,house,[[-1.1,-0.4],[2.0,2.8]]);                                 // koridor: rooms line
 const tileHalfM=bathWallM.clone();tileHalfM.clippingPlanes=[new THREE.Plane(new THREE.Vector3(0,-1,0),HALF)];
 // plain walls are scaled down; tiled faces are clipped so the tiles keep their size
 function setHalf(on){tileHalfM.map=bathWallM.map;tileHalfM.needsUpdate=true;
@@ -728,6 +907,11 @@ function setHalf(on){tileHalfM.map=bathWallM.map;tileHalfM.needsUpdate=true;
   const f=(HALF-y0)/(y1-y0);o.visible=true;o.scale.y=sy*f;o.position.y=y0+(py-y0)*f})}
 const all=[...labs.map(([t,p,g])=>({t,p,g,d:false,m:0})),...dims.map(([t,p])=>({t,p,d:true,m:0})),...houseLabs.map(([t,p])=>({t,p,d:false,m:1}))];
 all.forEach(o=>{o.el=document.createElement('div');o.el.className='lb'+(o.d?' d':'');o.el.textContent=o.t;labelsEl.appendChild(o.el)});
+const mF=x=>x.toFixed(2).replace('.',',')+' m';
+function updDims(){const P=kitLayout('S'),e=Math.max(kitLayout('E').loEnd,P.lo.some(o=>o.u<0.01)?D:0),free=KE-(kit.f+FW);
+ all.forEach(o=>{if(!o.d)return;if(o.t==='Sağ kol')o.el.textContent='Sağ kol ≈'+mF(e);if(o.t==='Güney kolu')o.el.textContent='Güney kolu ≈'+mF(P.loEnd)+' + buzdolabı';
+  if(o.t==='Giriş önü boş')o.el.textContent='Giriş önü boş ≈'+Math.round(free*100)+' cm'})}
+updDims();
 
 let showDim=false,showLab=false,mode='house';
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);persp.aspect=w/h;persp.updateProjectionMatrix();
@@ -739,7 +923,7 @@ function frame(){requestAnimationFrame(frame);if(cam===persp)ctr.update();
  Object.values(wallSets).forEach(({g,n})=>{g.visible=cam===ortho||cdir.dot(n)>-0.6});
  renderer.render(scene,cam);
  const w=stage.clientWidth,h=stage.clientHeight;
- all.forEach(o=>{const on=(o.d?showDim:showLab)&&o.m===(mode==='kitchen'?0:mode==='house'?1:-1);v.copy(o.p).project(cam);const vis=on&&v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05&&!(o.g&&!o.g.visible&&cam===persp)&&!(o.g===groups.fridge&&!o.g.visible);o.el.style.display=vis?'':'none';if(vis){o.el.style.left=(v.x+1)/2*w+'px';o.el.style.top=(1-v.y)/2*h+'px'}});
+ all.forEach(o=>{const on=(o.d?showDim:showLab)&&o.m===(mode==='kitchen'?0:mode==='house'?1:-1);v.copy(o.p).project(cam);const vis=on&&v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05&&!(o.g&&!o.g.visible&&cam===persp)&&!(o.g===groups.fridge&&!o.g.visible)&&!(o.g&&o.g.userData.kit&&!o.g.visible);o.el.style.display=vis?'':'none';if(vis){o.el.style.left=(v.x+1)/2*w+'px';o.el.style.top=(1-v.y)/2*h+'px'}});
 }
 frame();
 
@@ -769,6 +953,32 @@ $('fT').onclick=()=>setBathTile('turin');$('fV').onclick=()=>setBathTile('vanya'
 $('bR').onclick=()=>setBalc('rail');$('bC').onclick=()=>setBalc('cam');$('bP').onclick=()=>setBalc('pvc');setBalc(store.get('balc','pvc'));
 $('tFr').onclick=e=>{const on=!groups.fridge.visible;groups.fridge.visible=on;press(e.currentTarget,on)};
 
+// ---- kitchen lighting (added after the lights were put on every layer, so these stay out of the bath/WC focus views) ----
+// warm (yellow) light: a black ceiling track with 4 cylinder spots aimed right, left, right, left; LED strips under the wall units
+const WARM=0xffc46b,kLights=[],kGlow=[];
+const glowM=M({color:0xfff0c8,emissive:0xffc46b,emissiveIntensity:1}),trackM=M({color:0x111112,roughness:.45});
+const trackG=new THREE.Group();scene.add(trackG);
+{const TX=KE/2,TY=2.66,z0=0.35,z1=3.2;
+ box(0.035,0.035,z1-z0,TX,TY,(z0+z1)/2,trackM,trackG).userData.track=1;                       // rail on the ceiling
+ [z0,z1].forEach(z=>box(0.04,0.04,0.012,TX,TY,z,trackM,trackG));             // end caps
+ const spotGeo=new THREE.CylinderGeometry(0.035,0.035,0.17,24);spotGeo.rotateX(Math.PI/2); // axis along local +z
+ [[0.75,'r'],[1.45,'l'],[2.15,'r'],[2.85,'l']].forEach(([z,side])=>{
+  const tgt=side==='r'?new THREE.Vector3(KE-0.3,TOP+0.1,z+0.2):new THREE.Vector3(0.05,1.1,z-0.2);
+  box(0.05,0.03,0.05,TX,TY-0.03,z,trackM,trackG);                            // adapter in the rail
+  box(0.012,0.06,0.012,TX,TY-0.075,z,trackM,trackG);                         // stem
+  const head=new THREE.Group();head.position.set(TX,TY-0.15,z);trackG.add(head);head.lookAt(tgt);
+  const c=new THREE.Mesh(spotGeo,trackM);c.castShadow=true;head.add(c);
+  const lens=new THREE.Mesh(new THREE.CircleGeometry(0.026,24),glowM);lens.position.z=0.086;head.add(lens);kGlow.push(lens);
+  head.userData.track=1;const L=new THREE.SpotLight(WARM,1.3,6,0.42,0.55,1.2);L.position.copy(head.position);L.target.position.copy(tgt);
+  scene.add(L,L.target);kLights.push(L)})}
+// under-cabinet LED strips are built with the wall units (buildKitchen)
+// light groups: t = kitchen track spots, l = LED strips under the wall units, b = banyo / tuvalet ceiling lamps
+function applyLights(){kLights.forEach(l=>l.visible=LT.t);glowM.emissiveIntensity=LT.t?1:0;glowM.color.set(LT.t?0xfff0c8:0x8a8a88);
+ ledLights.forEach(l=>l.visible=LT.l);kLedM.emissiveIntensity=LT.l?1.2:0;kLedM.color.set(LT.l?0xfff2d0:0x9a9a98);
+ bathLamps.forEach(({m,l},i)=>{l.visible=LT.b[i];m.emissiveIntensity=LT.b[i]?1:0;m.color.set(LT.b[i]?0xfff4dc:0xd9d9d6)});
+ press($('tLt'),LT.t||LT.l||LT.b.some(Boolean));store.set('lt2',LT)}
+$('tLt').onclick=()=>{const on=!(LT.t||LT.l||LT.b.some(Boolean));LT.t=LT.l=on;LT.b=LT.b.map(()=>on);applyLights()};applyLights();
+
 // ---- tile textures ----
 const texCache={};
 function tileTex(item,cb){if(texCache[item.img])return cb(texCache[item.img]);
@@ -797,8 +1007,8 @@ $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt[tab]
 $('grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick(tab,list(tab)[+b.dataset.i])};
 const step=d=>{const L=list(tab);if(!L.length)return;let i=L.findIndex(x=>x.img===sel[tab]);i=(i+d+L.length)%L.length;pick(tab,L[i]);$('grid').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'})};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
-document.addEventListener('keydown',e=>{if(tab==='col'||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
-['floor','wall','col'].forEach(k=>$('tab-'+k).onclick=()=>{tab=k;['floor','wall','col'].forEach(j=>$('tab-'+j).setAttribute('aria-selected',j===k));$('pane-tiles').hidden=k==='col';$('pane-col').hidden=k!=='col';if(k!=='col'&&DATA)render()});
+document.addEventListener('keydown',e=>{if(tab==='col'||tab==='lay'||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+['floor','wall','col','lay'].forEach(k=>$('tab-'+k).onclick=()=>{tab=k;['floor','wall','col','lay'].forEach(j=>$('tab-'+j).setAttribute('aria-selected',j===k));$('pane-tiles').hidden=k==='col'||k==='lay';$('pane-col').hidden=k!=='col';$('pane-lay').hidden=k!=='lay';if((k==='floor'||k==='wall')&&DATA)render()});
 $('tab-col').click(); // the panel opens on cabinet / countertop colours
 
 // colour swatches
@@ -815,9 +1025,9 @@ function topCanvas(k){if(topCv[k])return topCv[k];const T=TOPS[k],c=document.cre
  g.fillStyle=T.g;for(let i=0;i<900;i++){g.globalAlpha=.5+rnd()*.5;g.fillRect(rnd()*512,rnd()*512,1.2,1.2)}
  g.globalAlpha=1;return topCv[k]=c}
 function topTex(k,rx,ry){const t=new THREE.CanvasTexture(topCanvas(k));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=ANI;return t}
-function setTop(k){if(!TOPS[k])k='gri';
+function setTop(k){if(!TOPS[k])k='gri';curTop=k;
  // the top faces are 0.62 x 3.6 m (east run) and 1.2 x 0.62 m (south run): repeat so a speckle keeps the same size
- [[mat.top,1,6],[mat.topS,2,1]].forEach(([m,rx,ry])=>{m.map&&m.map.dispose();m.map=topTex(k,rx,ry);m.color.set(0xffffff);m.roughness=.18;m.needsUpdate=true});
+ [[mat.top,1,Math.max(topLen.E,.1)/.62],[mat.topS,Math.max(topLen.S,.1)/.62,1]].forEach(([m,rx,ry])=>{m.map&&m.map.dispose();m.map=topTex(k,rx,ry);m.color.set(0xffffff);m.roughness=.18;m.needsUpdate=true});
  store.set('top2',k);$('swTop').innerHTML=Object.entries(TOPS).map(([id,T])=>`<button aria-pressed="${id===k}" data-t="${id}"><i style="background:url(${topCanvas(id).toDataURL('image/jpeg',.8)}) center/180px"></i>${T.n}</button>`).join('')}
 $('swTop').onclick=e=>{const b=e.target.closest('button');if(b)setTop(b.dataset.t)};
 function swatches(id,arr,key,m,def){const el=$(id);let v=store.get(key,def);
@@ -826,17 +1036,111 @@ function swatches(id,arr,key,m,def){const el=$(id);let v=store.get(key,def);
  return c=>{v=c;store.set(key,v);draw()}}
 const setCab=swatches('swCab',CABS,'cab',mat.cab,'#efefed');setTop(store.get('top2','gri')); // default: grey glitter mermerit
 // cabinet model: switches fronts/handles/vitrines; picking a model also sets its colours (they can still be changed below)
-function setStyle(st,colours){const S=STYLES[st]||STYLES.balon;VAR.forEach(({o,f})=>o.visible=f(st));mat.cab.roughness=S.r;mat.cab.needsUpdate=true;
+function setStyle(st,colours){const S=STYLES[st]||STYLES.balon;curStyle=STYLES[st]?st:'balon';VAR.forEach(({o,f})=>o.visible=f(st));mat.cab.roughness=S.r;mat.cab.needsUpdate=true;
  if(colours){setCab(S.cab);setTop(S.top)}
  $('swStyle').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st));store.set('cstyle2',st)}
 $('swStyle').innerHTML=Object.entries(STYLES).map(([k,S])=>`<button data-s="${k}"><b>${S.n}</b><span>${S.d}</span></button>`).join('');
 $('swStyle').onclick=e=>{const b=e.target.closest('button');if(b)setStyle(b.dataset.s,true)};
 {const sv=store.get('cstyle2',null);setStyle(sv&&STYLES[sv]?sv:'siyah',!sv)} // default: white gloss + black gola, with its colours on first visit
+// ---- cabinet editor (Dolaplar tab) ----
+const TN={lo:{door:'Kapaklı dolap',drawer:'Çekmeceli dolap',sink:'Evye dolabı',dw:'Bulaşık makinesi',oven:'Fırın + ocak + davlumbaz',blind:'Kör köşe dolabı'},
+ up:{door:'Üst dolap',glass:'Cam vitrin',blind:'Kör köşe üst dolap'}};
+const WS=[0.3,0.4,0.45,0.5,0.6,0.7,0.8,0.9,1.0];
+const nm=(l,x)=>l==='up'&&x.k==='door'&&x.gl.length?'Vitrinli üst dolap':TN[l][x.k];
+const cmT=w=>Math.round(w*100);
+function kitNotes(){const f=(r,l)=>kit[r][l].filter(x=>!x.off).map(x=>TN[l][x.k].split(' ')[0].toLowerCase()+' '+cmT(x.w)).join(' · ')||'yok';
+ $('nE').textContent='Sağ kol: alt — '+f('E','lo')+' | üst — '+f('E','up');
+ $('nS').textContent='Güney kolu: alt — '+f('S','lo')+' | üst — '+f('S','up')+' · buzdolabı ≈66 · girişte ≈'+cmT(KE-(kit.f+FW))+' cm boşluk'}
+let kitMsg='';
+function kitEd(){const sec=[['E','lo','Sağ kol · alt dolaplar'],['E','up','Sağ kol · üst dolaplar'],['S','lo','Güney kolu (buzdolabı yanı) · alt dolaplar'],['S','up','Güney kolu · üst dolaplar']];
+ $('kitEd').innerHTML=sec.map(([r,l,t])=>{const L=kit[r][l],used=runUsed(r,l);
+  return `<div class="ke"><h4>${t}<span>${mF(used)} / ${mF(LIM[r][l])}</span></h4>`+L.map((x,i)=>{const ws=[...new Set([...WS,x.w])].sort((a,b)=>a-b);
+   return `<div class="kr${x.off?' off':''}"><label><input type="checkbox" data-a="on" data-r="${r}" data-l="${l}" data-i="${i}"${x.off?'':' checked'} aria-label="${nm(l,x)} etkin"><span>${nm(l,x)}</span></label>`+
+   `<select data-a="w" data-r="${r}" data-l="${l}" data-i="${i}" aria-label="Genişlik">${ws.map(w=>`<option value="${w}"${w===x.w?' selected':''}>${cmT(w)} cm</option>`).join('')}</select>`+
+   `<button data-a="up" data-r="${r}" data-l="${l}" data-i="${i}" aria-label="Öne al"${i?'':' disabled'}>↑</button><button data-a="dn" data-r="${r}" data-l="${l}" data-i="${i}" aria-label="Geri al"${i<L.length-1?'':' disabled'}>↓</button>`+
+   `<button data-a="del" data-r="${r}" data-l="${l}" data-i="${i}" aria-label="Çıkar">×</button></div>`}).join('')+
+   `<div class="ka"><select id="add-${r}-${l}" aria-label="Eklenecek dolap">${(l==='lo'?LO_T:UP_T).map(k=>`<option value="${k}">${TN[l][k]}</option>`).join('')}</select><button data-a="add" data-r="${r}" data-l="${l}">+ Ekle</button></div>`+
+   (kitMsg&&kitMsg[0]===r+l?`<p class="kmsg">${kitMsg[1]}</p>`:'')+`</div>`}).join('')+
+  `<div class="ke"><h4>Buzdolabı</h4><div class="kr${kit.fOff?' off':''}"><label><input type="checkbox" data-a="fu" data-k="F"${kit.fOff?'':' checked'} aria-label="Buzdolabı üstü dolap etkin"><span>Buzdolabı üstü dolap</span></label></div></div>`;kitMsg=''}
+function kitApply(){store.set('kit3',kit);buildKitchen();kitEd()}
+const fits=(r,l)=>runUsed(r,l)<=LIM[r][l]+1e-6;
+$('kitEd').addEventListener('change',e=>{const t=e.target,{a,r,l}=t.dataset,i=+t.dataset.i;if(!a)return;if(a==='fu'){kit.fOff=!t.checked;kitApply();return}const x=kit[r][l][i];
+ if(a==='on')x.off=!t.checked;
+ if(a==='w'){const old=x.w;x.w=+t.value;if(!fits(r,l)){x.w=old;kitMsg=[r+l,'Bu genişlik sığmıyor; önce başka bir dolabı daraltın veya çıkarın.']}}
+ kitApply()});
+$('kitEd').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const {a,r,l}=t.dataset,i=+t.dataset.i,L=kit[r]&&kit[r][l];if(!L)return;
+ if(a==='up'&&i>0)[L[i-1],L[i]]=[L[i],L[i-1]];
+ else if(a==='dn'&&i<L.length-1)[L[i+1],L[i]]=[L[i],L[i+1]];
+ else if(a==='del')L.splice(i,1);
+ else if(a==='add'){const k=$(`add-${r}-${l}`).value,w=k==='drawer'?0.7:k==='sink'?0.8:0.6;L.push(it(k,w));
+  if(!fits(r,l)){L.pop();const rest=LIM[r][l]-runUsed(r,l);if(rest>=0.3-1e-6){L.push(it(k,WS.filter(v=>v<=rest+1e-6).pop()))}else kitMsg=[r+l,'Bu kolda yer kalmadı; önce bir dolabı çıkarın veya daraltın.']}}
+ else return;kitApply()});
+$('kitReset').onclick=()=>{kit=KIT0();kitApply()};
+kitReady=true;kitEd();kitNotes();
+
+// ---- pointer on the 3D view ----
+// tag every kitchen mesh with the cabinet it belongs to (by its position along the run)
+function tagKitchen(){['E','S'].forEach(r=>{const P=kitLayout(r);[['lo',runG[r]],['up',runG[r+'u']]].forEach(([l,g])=>g.children.forEach(m=>{const mx=m.userData.uc!==undefined?m.userData.uc:m.position.x,o=P[l].find(o=>mx>o.u+1e-3&&mx<o.u+o.x.w-1e-3);m.userData.ki=o?r+'-'+l+'-'+kit[r][l].indexOf(o.x):(r==='S'&&l==='up'&&mx>kit.f-0.02&&mx<kit.f+0.68?'F':null)}))})}
+tagKitchen();const _bk=buildKitchen;buildKitchen=function(){_bk();tagKitchen();const k=hlKey;hlKey=null;showHL(k)};
+// highlight: an orange see-through box over the cabinet (drawn on top of everything)
+const hlM=new THREE.MeshBasicMaterial({color:0xff6a1a,transparent:true,opacity:.28,depthTest:false}),hlE=new THREE.LineBasicMaterial({color:0xff6a1a,depthTest:false});
+const hl=new THREE.Group();hl.renderOrder=999;{const bg=new THREE.BoxGeometry(1,1,1),m=new THREE.Mesh(bg,hlM),e=new THREE.LineSegments(new THREE.EdgesGeometry(bg),hlE);m.renderOrder=e.renderOrder=999;hl.add(m,e)}hl.visible=false;
+let hlKey=null;
+function showHL(key){if(key===hlKey)return;hlKey=key;document.querySelectorAll('#kitEd .kr').forEach(e=>e.classList.toggle('hl',e.dataset.k===key));
+ if(!key){hl.visible=false;return}
+ if(key==='F'){if(kit.fOff){hl.visible=false;return}runG.S.add(hl);hl.position.set(kit.f+0.33,2.085,0.175);hl.scale.set(0.7,0.27,0.35);hl.visible=true;return}
+ const [r,l,i]=key.split('-'),x=kit[r][l][+i],P=kitLayout(r),o=P[l].find(o=>o.x===x);
+ if(!o){hl.visible=false;return}const hood=l==='up'&&P.lo.some(q=>q.x.k==='oven'&&!q.x.off&&o.u<q.u+q.x.w-0.05&&o.u+x.w>q.u+0.05);
+ const [y0,y1,dv]=l==='lo'?[0,CH+0.04,CD+0.02]:hood?[1.96,2.22,0.35]:[1.5,2.22,0.35];
+ runG[r].add(hl);hl.position.set(o.u+x.w/2,(y0+y1)/2,dv/2);hl.scale.set(x.w,y1-y0,dv);hl.visible=true}
+const kitEdRender=kitEd;kitEd=function(){kitEdRender();document.querySelectorAll('#kitEd .kr').forEach(e=>{const c=e.querySelector('input');e.dataset.k=c.dataset.k||c.dataset.r+'-'+c.dataset.l+'-'+c.dataset.i;if(e.dataset.k===hlKey)e.classList.add('hl')})};kitEd();
+$('kitEd').addEventListener('pointerover',e=>{const r=e.target.closest('.kr');if(r)showHL(r.dataset.k)});
+$('kitEd').addEventListener('pointerleave',()=>showHL(null));
+$('kitEd').addEventListener('focusin',e=>{const r=e.target.closest('.kr');if(r)showHL(r.dataset.k)});
+// raycasting: lamps and the backsplash switch lights; with the Dolaplar tab open, cabinets light up under the pointer and a click switches them on/off
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),cv=renderer.domElement;
+const shown=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true};
+function pick3d(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);ray.layers.mask=cam.layers.mask;
+ const targets=[trackG,spE,spS,house,tableG,runG.E,runG.S,runG.Eu,runG.Su,groups.walls];
+ const hit=ray.intersectObjects(targets,true).find(h=>shown(h.object)&&h.object.isMesh&&h.object.material!==hlM);if(!hit)return null;
+ const o=hit.object;let k=null,op=null;for(let p=o;p;p=p.parent){if(p.userData.track)return{a:'t'};if(p.userData.lamp!==undefined)return{a:'b',i:p.userData.lamp};if(p.userData.op&&!op)op=p.userData.op;if(p.userData.ki&&!k)k=p.userData.ki}
+ if(o===spE||o===spS)return{a:'l'};if(k||op)return{a:'c',k,op};return null}
+let downAt=null;
+cv.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY]});
+cv.addEventListener('pointermove',e=>{if(e.buttons)return;const h=pick3d(e);const cab=h&&h.a==='c'&&tab==='lay';
+ cv.style.cursor=h&&(h.a!=='c'||cab||h.op)?'pointer':'';showHL(cab?h.k:(tab==='lay'&&document.querySelector('#kitEd .kr:hover')?hlKey:null))});
+cv.addEventListener('pointerleave',()=>{cv.style.cursor='';if(!document.querySelector('#kitEd .kr:hover'))showHL(null)});
+cv.addEventListener('pointerup',e=>{if(!downAt||Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>5)return;downAt=null;const h=pick3d(e);if(!h)return;
+ if(h.a==='t')LT.t=!LT.t;else if(h.a==='l')LT.l=!LT.l;else if(h.a==='b')LT.b[h.i]=!LT.b[h.i];
+ else if(h.a==='c'&&tab==='lay'&&h.k){if(h.k==='F')kit.fOff=true;else{const [r,l,i]=h.k.split('-');kit[r][l][+i].off=true}hlKey=null;hl.visible=false;kitApply();return}
+ else if(h.a==='c'&&h.op){if(h.op.cyc)h.op.cyc();else h.op.to=h.op.to?0:1;return}else return;applyLights()}); // click a door or drawer: it opens / closes
+// ---- edit mode: kitchen width (the entrance-door wall slides along the arrow) ----
+const edBox=document.createElement('div');edBox.className='edbox';edBox.hidden=true;
+edBox.innerHTML=`<b>Düzenleme modu</b><label>Mutfak genişliği <output id="kwv"></output><input type="range" id="kw" min="2.4" max="3" step="0.05"></label>
+<p>Dolapların dayandığı sağ duvar kayar. Bıraktığınızda duvarlar, dolaplar, buzdolabı, tezgâh ve ışıklar yeni ölçüye göre yeniden kurulur; sığmayan güney dolapları çıkarılır.</p>
+<div><button class="tb" id="kwReset">3,00 m'ye dön</button><button class="tb" id="kwClose">Kapat</button></div>`;stage.appendChild(edBox);
+// preview of the new wall line: an orange outline and a strip on the floor (a filled plane would cover the view from the west)
+const prev=new THREE.Group();prev.visible=false;scene.add(prev);
+{const lm=new THREE.LineBasicMaterial({color:0xff6a1a,depthTest:false}),pts=[[0,0],[0,D],[H,D],[H,0],[0,0]].map(([y,z])=>new THREE.Vector3(0,y,z));
+ const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lm);ln.renderOrder=998;prev.add(ln);
+ const st=new THREE.Mesh(new THREE.PlaneGeometry(T,D),new THREE.MeshBasicMaterial({color:0xff6a1a,transparent:true,opacity:.7,depthTest:false}));st.rotation.x=-Math.PI/2;st.position.set(T/2,0.01,D/2);st.renderOrder=998;prev.add(st)}
+prev.position.x=KE;
+const kwOut=w=>$('kwv').textContent=w.toFixed(2).replace('.',',')+' m';
+$('kw').value=(KE).toFixed(2);kwOut(KE);
+function setEdit(on){edBox.hidden=!on;prev.visible=on;press($('tEd'),on);if(on)prev.position.x=+$('kw').value}
+$('tEd').onclick=()=>setEdit(edBox.hidden);$('kwClose').onclick=()=>setEdit(false);
+$('kw').oninput=e=>{const w=+e.target.value;kwOut(w);prev.position.x=w};
+function setWidth(w){const x0=+(W-w).toFixed(2);if(Math.abs(x0-KX0)<1e-3)return;store.set('kx1',x0);
+ try{sessionStorage.setItem('mk_reopen',JSON.stringify({mode,p:persp.position.toArray(),t:ctr.target.toArray(),tab}))}catch(e){}location.reload()}
+$('kw').onchange=e=>setWidth(+e.target.value);$('kwReset').onclick=()=>{$('kw').value='3';kwOut(3);setWidth(3)};
+// after a width change the page reloads: come back to the same view with the editor open
+try{const r=JSON.parse(sessionStorage.getItem('mk_reopen')||'null');if(r){sessionStorage.removeItem('mk_reopen');setMode(r.mode);persp.position.fromArray(r.p);ctr.target.fromArray(r.t);ctr.update();
+ if(r.tab&&$('tab-'+r.tab))$('tab-'+r.tab).click();setEdit(true)}}catch(e){}
 
 fetch('tiles.json').then(r=>r.json()).then(d=>{DATA=d;
  if(!DATA.floor.some(x=>x.img===sel.floor))sel.floor=DATA.floor[0].img;
  if(!DATA.wall.some(x=>x.img===sel.wall))sel.wall=DATA.wall[0].img;
- applyFloor(cur('floor'));applyWall(cur('wall'));if(tab!=='col')render()}).catch(()=>{$('cnt').textContent='Karo listesi yüklenemedi.'});
+ applyFloor(cur('floor'));applyWall(cur('wall'));if(tab==='floor'||tab==='wall')render()}).catch(()=>{$('cnt').textContent='Karo listesi yüklenemedi.'});
 }
 </script>
 </body>
