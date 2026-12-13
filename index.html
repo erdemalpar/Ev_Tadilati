@@ -41,8 +41,10 @@ main{max-width:1400px;margin:12px auto 32px;padding:0 16px;display:grid;grid-tem
 <div>
 <div id="stage"><div id="wait">3D model yükleniyor…</div><div id="labels"></div></div>
 <div class="row">
-<button class="tb" id="mK" aria-pressed="true">Mutfak</button>
-<button class="tb" id="mH" aria-pressed="false">Evin tamamı</button>
+<button class="tb" id="mH" aria-pressed="true">Evin tamamı</button>
+<button class="tb" id="mK" aria-pressed="false">Mutfak</button>
+<button class="tb" id="mB" aria-pressed="false">Banyo</button>
+<button class="tb" id="mW" aria-pressed="false">Tuvalet</button>
 <span style="width:1px;background:var(--line);margin:0 4px"></span>
 <button class="tb" id="v3" aria-pressed="true">3D görünüm</button>
 <button class="tb" id="vt" aria-pressed="false">Üstten plan</button>
@@ -50,6 +52,11 @@ main{max-width:1400px;margin:12px auto 32px;padding:0 16px;display:grid;grid-tem
 <button class="tb" id="tLab" aria-pressed="false">Etiketler</button>
 <button class="tb" id="tUp" aria-pressed="true">Üst dolaplar</button>
 <button class="tb" id="tFr" aria-pressed="true">Buzdolabı</button>
+<span style="width:1px;background:var(--line);margin:0 4px"></span>
+<span style="align-self:center;font-size:13px;color:var(--muted,#9aa0a6)">Mutfak balkonu:</span>
+<button class="tb" id="bR" aria-pressed="false">Korkuluk</button>
+<button class="tb" id="bC" aria-pressed="true">Cam balkon</button>
+<button class="tb" id="bP" aria-pressed="false">PVC</button>
 </div>
 </div>
 
@@ -109,7 +116,7 @@ h3{font-size:15px;margin:4px 0}
 <section id="notes">
 <div><h2>Yapılan değişiklikler</h2><ul>
 <li>Giriş kapısı batı duvarına, eski peteğin yerine alındı; o petek kaldırıldı</li>
-<li>Kombi balkona, balkonun yan duvarına taşındı</li>
+<li>Kombi balkona, mutfak dış duvarına (kolon ile balkon ucu arasına) taşındı</li>
 <li>Dolap sağ duvar boyunca uzatılıp güney duvarında kapıya kadar L olarak döndürüldü</li>
 <li>Buzdolabı güney kolunun ucunda; giriş önünde ≈50 cm boşluk kaldı, sol duvar tamamen boş</li>
 </ul></div>
@@ -347,23 +354,49 @@ const SPS=1.8;const spS=new THREE.Mesh(new THREE.PlaneGeometry(SPS,1.5-TOP),mat.
  box(fw,fh,fd,uc,fh/2,fd/2,mat.fridge,g);box(fw-0.02,0.005,0.004,uc,1.2,fd+0.002,mat.black,g);box(0.02,0.5,0.02,u0+0.07,1.45,fd+0.02,mat.steel,g);box(0.02,0.4,0.02,u0+0.07,0.85,fd+0.02,mat.steel,g);
  labs.push(['Buzdolabı',toW('S',uc,fh+0.12,fd/2),groups.fridge])}
 
-// balcony (from the walkthrough video, 3:51–3:58): small, closed on the west by the building wall,
-// a column right of the door, railing in front with an angled return at the east end
-const BD=1.1,BW=2.1;
-{const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(BW,0);s.lineTo(BW,BD-0.45);s.lineTo(BW-0.45,BD);s.lineTo(0,BD);s.lineTo(0,0);
+// balcony enclosures, built along a polyline of [x,z] points on the balcony's outer edge
+const segEach=(pts,par,f)=>{for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
+ const g=new THREE.Group();g.position.set((a[0]+b[0])/2,0,(a[1]+b[1])/2);g.rotation.y=-ang;par.add(g);f(g,len)}};
+const camFrame=M({color:0x5b6168,roughness:.4,metalness:.3}),pvcFrame=M({color:0x2a2d31,roughness:.5}),sillM=M({color:0xd9d6cf,roughness:.6}),
+ encGlass=new THREE.MeshStandardMaterial({color:0xd9ecf3,transparent:true,opacity:.18,roughness:.05,side:THREE.DoubleSide,depthWrite:false});
+// cam balkon: frameless sliding glass floor to ceiling, grey top and bottom tracks, grey corner posts and thin joints
+function camBalkon(pts,par,h){segEach(pts,par,(g,len)=>{
+ box(len+0.04,0.07,0.09,0,0.035,0,camFrame,g);box(len+0.04,0.09,0.11,0,h-0.045,0,camFrame,g);
+ const gl=new THREE.Mesh(new THREE.PlaneGeometry(len,h-0.16),encGlass);gl.position.y=h/2;g.add(gl);
+ [-1,1].forEach(k=>box(0.06,h,0.06,k*len/2,h/2,0,camFrame,g));
+ const n=Math.max(1,Math.round(len/0.7));for(let k=1;k<n;k++)box(0.02,h-0.16,0.03,-len/2+k*len/n,h/2,0,camFrame,g)})}
+// PVC: solid parapet with a stone sill, anthracite PVC frames above with a transom row near the top
+function pvcBalkon(pts,par,h){segEach(pts,par,(g,len)=>{
+ box(len,0.9,0.14,0,0.45,0,mat.wall,g);box(len+0.06,0.04,0.24,0,0.92,0,sillM,g);
+ const y0=0.94,hh=h-y0;
+ box(len,0.07,0.07,0,y0+0.035,0,pvcFrame,g);box(len,0.07,0.07,0,h-0.035,0,pvcFrame,g);box(len,0.06,0.07,0,h-0.5,0,pvcFrame,g);
+ const n=Math.max(1,Math.round(len/0.6));for(let k=0;k<=n;k++)box(0.07,hh,0.07,-len/2+k*len/n,y0+hh/2,0,pvcFrame,g);
+ const gl=new THREE.Mesh(new THREE.PlaneGeometry(len,hh-0.1),encGlass);gl.position.y=y0+hh/2;g.add(gl)})}
+
+// kitchen balcony (shape as drawn by the owner): closed on the west by the building wall, 0.6 m deep there,
+// 1.1 m deep at the east end with an angled corner; railing, cam balkon or PVC (buttons under the view)
+const BD=1.1,BDW=0.6,BW=2.1;
+const balG={rail:new THREE.Group(),cam:new THREE.Group(),pvc:new THREE.Group()};scene.add(balG.rail,balG.cam,balG.pvc);
+{const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(BW,0);s.lineTo(BW,BD-0.3);s.lineTo(BW-0.3,BD);s.lineTo(0,BDW);s.lineTo(0,0);
  const m=new THREE.Mesh(new THREE.ShapeGeometry(s),mat.balc);m.rotation.x=-Math.PI/2;m.position.set(0,-0.01,-T);m.receiveShadow=true;scene.add(m);
- const pts=[[0,-T-BD],[BW-0.45,-T-BD],[BW,-T-BD+0.45],[BW,-T]];
- for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
-  const g=new THREE.Group();g.position.set((a[0]+b[0])/2,0,(a[1]+b[1])/2);g.rotation.y=-ang;scene.add(g);
-  box(len,0.04,0.05,0,1.0,0,mat.rail,g);const net=new THREE.Mesh(new THREE.PlaneGeometry(len,0.7),mat.net);net.position.y=0.5;g.add(net);
-  const n=Math.max(1,Math.floor(len/0.35));for(let k=0;k<=n;k++)box(0.02,1,0.02,-len/2+k*len/n,0.5,0.02,mat.rail,g)}
+ const pts=[[0,-T-BDW],[BW-0.3,-T-BD],[BW,-T-BD+0.3],[BW,-T]];
+ segEach(pts,balG.rail,(g,len)=>{box(len,0.04,0.05,0,1.0,0,mat.rail,g);const net=new THREE.Mesh(new THREE.PlaneGeometry(len,0.7),mat.net);net.position.y=0.5;g.add(net);
+  const n=Math.max(1,Math.floor(len/0.35));for(let k=0;k<=n;k++)box(0.02,1,0.02,-len/2+k*len/n,0.5,0.02,mat.rail,g)});
+ camBalkon(pts,balG.cam,H-0.1);pvcBalkon(pts,balG.pvc,H-0.1);
  // building wall closing the west side (full height in the kitchen view, cut down in the whole-house view)
- box(T,H,BD,-T/2,H/2,-T-BD/2,mat.wall,groups.walls);
- // column right of the balcony door
- box(0.25,H,0.25,1.2,H/2,-T-0.125,mat.wall,groups.walls);
- // boiler moved to the balcony, on the west wall
- box(0.34,0.72,0.42,0.17,1.9,-T-0.6,mat.boiler);box(0.35,0.22,0.43,0.175,1.6,-T-0.6,mat.boilerB);
- labs.push(['Kombi (balkonda)',new THREE.Vector3(0.17,2.4,-T-0.6)],['Balkon',new THREE.Vector3(1.0,0.3,-0.75)])}
+ box(T,H,BDW,-T/2,H/2,-T-BDW/2,mat.wall,groups.walls);
+ // boiler (Ariston Clas-style) on the balcony, on the kitchen's outside wall near the east end:
+ // white body, dark lower band with a curved top, silver oval control panel with a small blue display
+ {const KX=1.71,y0=1.25,g=new THREE.Group();g.position.set(KX,0,-T);scene.add(g);
+  const dark=M({color:0x3a3c40,roughness:.4}),silver=M({color:0xc9ccd0,metalness:.3,roughness:.3}),lcd=M({color:0x6f9ee0,emissive:0x1d3a6a,roughness:.2});
+  const oval=(r,sy,x,y,z,m)=>{const c=new THREE.Mesh(new THREE.CircleGeometry(r,40),m);c.scale.y=sy;c.position.set(x,y,z);c.rotation.y=Math.PI;g.add(c)};
+  box(0.40,0.70,0.30,0,y0+0.35,-0.15,mat.boiler,g);
+  box(0.402,0.19,0.302,0,y0+0.095,-0.15,dark,g);oval(0.2,0.22,0,y0+0.19,-0.302,dark);
+  oval(0.13,0.55,0,y0+0.12,-0.305,silver);oval(0.07,0.42,0,y0+0.095,-0.307,mat.black);
+  box(0.06,0.04,0.004,0,y0+0.19,-0.307,lcd,g);
+  oval(0.014,1,0,y0+0.42,-0.302,mat.black); // flame sight hole
+  [-0.12,-0.04,0.04,0.12].forEach(x=>box(0.022,0.16,0.022,x,y0-0.08,-0.08,mat.steel,g))} // pipes under the boiler
+ labs.push(['Kombi (balkonda)',new THREE.Vector3(1.71,2.2,-T-0.15)],['Balkon',new THREE.Vector3(1.0,0.3,-0.75)])}
 
 labs.push(['Pencere',new THREE.Vector3(1.8,2.45,0),northG],['Balkon kapısı',new THREE.Vector3(0.65,2.25,0),northG],['Petek',new THREE.Vector3(1.75,0.6,0.35),northG],['Giriş kapısı',new THREE.Vector3(0.05,2.3,(DZ0+DZ1)/2),westG]);
 const dims=[['3,00 m',new THREE.Vector3(W/2,0.02,D+0.45)],['3,60 m',new THREE.Vector3(-0.55,0.02,D/2)],['Sağ kol ≈3,60 m',new THREE.Vector3(W-CD-0.12,TOP+0.06,2.2)],['Güney kolu ≈1,80 m + buzdolabı',new THREE.Vector3(2.0,TOP+0.06,D-CD-0.12)],['Giriş önü boş ≈50 cm',new THREE.Vector3(0.25,0.05,D-0.3)],['Kapı 80 cm',new THREE.Vector3(0.25,0.03,(DZ0+DZ1)/2)]];
@@ -406,16 +439,15 @@ const ZW=5.1,ZB=7.1,ZR=8.1,ZE=11.6,Z1=4.6; // WC/banyo, banyo/corridor, rooms li
 const HB={x0:XS-1.5,x1:XE,z0:-1.5,z1:ZE};
 // kitchen (its own full-height walls are hidden in this view)
 hwX(-T/2,0,W,[[0.25,1.05]],[[1.2,2.4]]);hwZ(W+T/2,0,D);hwZ(-T/2,0,D,[[DZ0,DZ1]]); // on the kitchen's own wall lines, behind the backsplash
-// kitchen balcony: building wall on its west side and the column by the door, cut down like the other walls
-box(T,HC,BD,-T/2,HC/2,-T-BD/2,hwall,house);
-box(0.25,HC,0.25,1.2,HC/2,-T-0.125,hwall,house);
+// kitchen balcony: building wall on its west side, cut down like the other walls
+box(T,HC,BDW,-T/2,HC/2,-T-BDW/2,hwall,house);
 // antre: entrance door in the north wall, radiator to its right; salon door + corridor opening in the south wall
 hwX(-T/2,XA,0,[[-1.95,-1.05]]);hwZ(XA,0,D);
 box(0.5,0.55,0.08,-0.5,0.42,0.12,mat.white,house);
 hwX(D,XS,-T/2,[[-2.1,-1.4],[-1.15,-0.1]],[[-5.9,-4.1]]);hwX(D+T/2,0,XT,[],[],WH);hwX(D+T/2,XT,W);
 // tuvalet + banyo east of the corridor, upper corridor between banyo and the rooms
 hwZ(XT,D,ZW,[],[],WH);hwX(ZW,0,W,[],[],WH);hwX(ZB,0,W,[[0.35,1.1]],[],WH);
-hwZ(0,D,ZB,[[4.0,4.75]],[],WH);
+hwZ(0,D,ZW,[[4.0,4.75]],[],WH);hwZ(0,ZW,ZB,[],[],WH);
 // corridor west wall / salon
 hwZ(XK,D,ZR);
 hwZ(XS,D,ZR,[[4.4,5.3]],[[5.6,7.6]]);
@@ -429,13 +461,11 @@ hwX(ZE,XR3,XR2,[],[[-3.4,-2.5],[-1.6,-0.7],[0.6,2.4]]);
 // floors: new tiles where the tiler works (antre, corridors, tuvalet, banyo), laminate in rooms
 [[XA,0,0,D],[XK,D,0,ZR],[0,ZB,W,ZR]].forEach(r=>floorRect(...r,mat.floor,tileUV));
 [[XS,D,XK,ZR],[W,Z1,XE,ZR],[-0.25,ZR,XR2,ZE],[XR3,ZR,-0.25,ZE]].forEach(r=>floorRect(...r,lamMat,lamUV));
-// salon balcony on the west facade
+// salon balcony on the west facade: cam balkon
 {const z0=D+0.15,z1=ZR-0.15,bw=1.4,x0=XS-T;
  const m=new THREE.Mesh(new THREE.PlaneGeometry(bw,z1-z0),mat.balc);m.rotation.x=-Math.PI/2;m.position.set(x0-bw/2,-0.01,(z0+z1)/2);m.receiveShadow=true;house.add(m);
  const pts=[[x0,z0],[x0-bw,z0],[x0-bw,z1-0.5],[x0-bw+0.5,z1],[x0,z1]];
- for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
-  const g=new THREE.Group();g.position.set((a[0]+b[0])/2,0,(a[1]+b[1])/2);g.rotation.y=-ang;house.add(g);
-  box(len,0.04,0.05,0,1.0,0,mat.rail,g);const net=new THREE.Mesh(new THREE.PlaneGeometry(len,0.7),mat.net);net.position.y=0.5;g.add(net)}}
+ camBalkon(pts,house,WH)} // cam balkon with grey frames
 // banyo finish: QUA Vanya 60x120 on the floor, Bien Turin Grey 60x120 on the walls (laid horizontally)
 const bathFloorM=M({color:0xd6d6d6,roughness:.3}),bathWallM=M({color:0xdedede,roughness:.25});
 function loadTile(src,m){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
@@ -509,6 +539,17 @@ function vanityPurus(cx,z0,zw){
   // square handle on the sliding leaf
   {const hx=sx0+0.6,hz=sz1;[-1,1].forEach(k=>{box(0.012,0.16,0.012,hx-0.05,1.05,hz+k*0.04,mat.black,house);box(0.012,0.012,0.04,hx-0.05,1.13,hz+k*0.02,mat.black,house);box(0.012,0.012,0.04,hx-0.05,0.97,hz+k*0.02,mat.black,house)})}}
  wcHung(xe,6.55,Math.PI/2);
+ // washing machine (front-loader, 60x84x55) against the corridor-side wall, between the washbasin and the door
+ {const g=new THREE.Group();g.position.set(T/2,0,6.05);g.rotation.y=-Math.PI/2;house.add(g); // local -z = front, faces into the room
+  const wm=M({color:0xf6f6f4,roughness:.35}),ring=(r0,r1,x,y,z,m)=>{const c=new THREE.Mesh(r0?new THREE.RingGeometry(r0,r1,48):new THREE.CircleGeometry(r1,48),m);c.position.set(x,y,z);c.rotation.y=Math.PI;g.add(c)};
+  box(0.60,0.83,0.55,0,0.425,-0.275,wm,g);
+  box(0.6,0.004,0.004,0,0.70,-0.551,M({color:0xd6d6d4}),g);                 // line under the control strip
+  box(0.2,0.09,0.006,0.17,0.765,-0.551,wm,g);                               // detergent drawer (left as seen from the front)
+  box(0.16,0.08,0.004,-0.17,0.765,-0.552,mat.black,g);                      // display (right)
+  ring(0,0.04,0.0,0.765,-0.553,mat.black);                                  // programme knob
+  ring(0.215,0.228,0,0.40,-0.552,chrome);ring(0.15,0.215,0,0.40,-0.553,M({color:0x1d1f22,roughness:.3}));
+  ring(0,0.15,0,0.40,-0.553,M({color:0x8f959b,roughness:.1,metalness:.2}));  // door glass
+  ring(0.045,0.05,-0.2,0.10,-0.552,M({color:0xd0d0ce}))}                    // filter cap
  // towel radiator (white ladder, 50x120 cm) in place of the old panel radiator, chrome valves at the bottom
  {const tx=1.6,tz=zs-0.06,y0=0.18,hh=1.2,w=0.5;
   [-1,1].forEach(k=>{box(0.035,hh,0.035,tx+k*w/2,y0+hh/2,tz,mat.white,house);
@@ -524,12 +565,32 @@ function vanityPurus(cx,z0,zw){
  .forEach(([n,rs])=>{const a=rs.reduce((s,[x0,z0,x1,z1])=>s+(x1-x0)*(z1-z0),0),[x0,z0,x1,z1]=rs[0];
   houseLabs.push([`${n} ≈${a.toFixed(0)} m²`,(n==='Koridor'?new THREE.Vector3(1.5,0.15,7.6):new THREE.Vector3((x0+x1)/2,0.15,(z0+z1)/2))])});
 houseLabs.push(['Giriş kapısı',new THREE.Vector3(-1.5,0.15,0.45)],['Salon balkonu',new THREE.Vector3(XS-0.85,0.15,5.85)],['Mutfak balkonu',new THREE.Vector3(1.0,0.15,-0.7)]);
+// ---- focus views: the banyo or the tuvalet on its own ----
+// Each room's meshes also go on their own render layer; the camera then shows only that layer.
+const ROOMS={bath:{x0:0,z0:ZW,x1:W,z1:ZB},wc:{x0:0,z0:D,x1:XT,z1:ZW}},LAYER={bath:1,wc:2};
+const halfWall=[],HALF=WH/2; // corridor-side wall (x=0) of both rooms, lowered to half height in these views
+house.updateMatrixWorld(true);
+{const bb=new THREE.Box3(),c=new THREE.Vector3(),e=T/2+0.02;
+ house.traverse(o=>{if(!o.isMesh)return;bb.setFromObject(o);bb.getCenter(c);
+  for(const k in ROOMS){const r=ROOMS[k];if(c.x>r.x0-e&&c.x<r.x1+e&&c.z>r.z0-e&&c.z<r.z1+e)o.layers.enable(LAYER[k])}
+  if((o.material===hwall||o.material===bathWallM)&&Math.abs(c.x)<0.1&&c.z>D&&c.z<ZB&&bb.max.y>HALF+0.05)
+   halfWall.push({o,y0:bb.min.y,y1:bb.max.y,py:o.position.y,sy:o.scale.y})})}
+scene.traverse(o=>{if(o.isLight)o.layers.enableAll()});
+renderer.localClippingEnabled=true;
+const tileHalfM=bathWallM.clone();tileHalfM.clippingPlanes=[new THREE.Plane(new THREE.Vector3(0,-1,0),HALF)];
+// plain walls are scaled down; tiled faces are clipped so the tiles keep their size
+function setHalf(on){tileHalfM.map=bathWallM.map;tileHalfM.needsUpdate=true;
+ halfWall.forEach(({o,y0,y1,py,sy})=>{
+  if(o.material===bathWallM||o.material===tileHalfM){o.material=on?tileHalfM:bathWallM;return}
+  if(!on){o.visible=true;o.scale.y=sy;o.position.y=py;return}
+  if(y0>=HALF){o.visible=false;return}
+  const f=(HALF-y0)/(y1-y0);o.visible=true;o.scale.y=sy*f;o.position.y=y0+(py-y0)*f})}
 const all=[...labs.map(([t,p,g])=>({t,p,g,d:false,m:0})),...dims.map(([t,p])=>({t,p,d:true,m:0})),...houseLabs.map(([t,p])=>({t,p,d:false,m:1}))];
 all.forEach(o=>{o.el=document.createElement('div');o.el.className='lb'+(o.d?' d':'');o.el.textContent=o.t;labelsEl.appendChild(o.el)});
 
-let showDim=false,showLab=false,houseMode=false;
+let showDim=false,showLab=false,mode='house';
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);persp.aspect=w/h;persp.updateProjectionMatrix();
- const s=houseMode?Math.max(HB.z1-HB.z0+2,(HB.x1-HB.x0+1.5)*h/w)/2:Math.max(D+3.2,(W+1.8)*h/w)/2;ortho.left=-s*w/h;ortho.right=s*w/h;ortho.top=s;ortho.bottom=-s;ortho.updateProjectionMatrix()}
+ const r=ROOMS[mode],s=mode==='house'?Math.max(HB.z1-HB.z0+2,(HB.x1-HB.x0+1.5)*h/w)/2:r?Math.max(r.z1-r.z0+2.2,(r.x1-r.x0+2.2)*h/w)/2:Math.max(D+3.2,(W+1.8)*h/w)/2;ortho.left=-s*w/h;ortho.right=s*w/h;ortho.top=s;ortho.bottom=-s;ortho.updateProjectionMatrix()}
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();
 const v=new THREE.Vector3(),cdir=new THREE.Vector3();
 function frame(){requestAnimationFrame(frame);if(cam===persp)ctr.update();
@@ -537,23 +598,32 @@ function frame(){requestAnimationFrame(frame);if(cam===persp)ctr.update();
  Object.values(wallSets).forEach(({g,n})=>{g.visible=cam===ortho||cdir.dot(n)>-0.6});
  renderer.render(scene,cam);
  const w=stage.clientWidth,h=stage.clientHeight;
- all.forEach(o=>{const on=(o.d?showDim:showLab)&&o.m===+houseMode;v.copy(o.p).project(cam);const vis=on&&v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05&&!(o.g&&!o.g.visible&&cam===persp)&&!(o.g===groups.fridge&&!o.g.visible);o.el.style.display=vis?'':'none';if(vis){o.el.style.left=(v.x+1)/2*w+'px';o.el.style.top=(1-v.y)/2*h+'px'}});
+ all.forEach(o=>{const on=(o.d?showDim:showLab)&&o.m===(mode==='kitchen'?0:mode==='house'?1:-1);v.copy(o.p).project(cam);const vis=on&&v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05&&!(o.g&&!o.g.visible&&cam===persp)&&!(o.g===groups.fridge&&!o.g.visible);o.el.style.display=vis?'':'none';if(vis){o.el.style.left=(v.x+1)/2*w+'px';o.el.style.top=(1-v.y)/2*h+'px'}});
 }
 frame();
 
 // view toggles
 const press=(b,on)=>b.setAttribute('aria-pressed',on);
 function setView(top){cam=top?ortho:persp;ctr.enabled=!top;press($('v3'),!top);press($('vt'),top);groups.upper.visible=!top&&$('tUp').getAttribute('aria-pressed')==='true'}
-function setMode(h){houseMode=h;house.visible=h;groups.walls.visible=!h;groups.upper.visible=cam===persp&&$('tUp').getAttribute('aria-pressed')==='true';press($('mK'),!h);press($('mH'),h);
- const cx=h?(HB.x0+HB.x1)/2:W/2,cz=h?(HB.z0+HB.z1)/2:D/2-0.5;ortho.up.set(0,0,h?1:-1);ortho.position.set(cx,20,cz);ortho.lookAt(cx,0,cz);
- if(h){persp.position.set(-3.3,5.5,-4.3);ctr.target.set(1.2,0.2,2.9);ctr.maxDistance=35}else{persp.position.set(-1.4,2.85,-0.1);ctr.target.set(1.9,1.0,2.0);ctr.maxDistance=16}
- ctr.update();resize()}
-$('mK').onclick=()=>setMode(false);$('mH').onclick=()=>setMode(true);
-setMode(true); // the page opens on the whole house
+// views: c = plan-view centre (x,z), p/t = 3D camera position and target, md = max zoom-out
+const VIEWS={house:{b:'mH',c:[(HB.x0+HB.x1)/2,(HB.z0+HB.z1)/2],p:[-3.3,5.5,-4.3],t:[1.2,0.2,2.9],md:35},
+ kitchen:{b:'mK',c:[W/2,D/2-0.5],p:[-1.4,2.85,-0.1],t:[1.9,1.0,2.0],md:16},
+ bath:{b:'mB',c:[W/2,(ZW+ZB)/2],p:[-1.0,4.4,6.4],t:[1.6,0.4,6.1],md:14},
+ wc:{b:'mW',c:[XT/2,(D+ZW)/2],p:[-2.3,2.9,4.5],t:[1.1,0.6,4.35],md:14}};
+function setMode(m){mode=m;const h=m!=='kitchen',L=LAYER[m]||0,v=VIEWS[m];
+ house.visible=h;groups.walls.visible=!h;groups.upper.visible=cam===persp&&$('tUp').getAttribute('aria-pressed')==='true';
+ Object.values(VIEWS).forEach(x=>press($(x.b),x===v));
+ persp.layers.set(L);ortho.layers.set(L);sun.shadow.camera.layers.set(L);setHalf(L>0);
+ ortho.up.set(0,0,h?1:-1);ortho.position.set(v.c[0],20,v.c[1]);ortho.lookAt(v.c[0],0,v.c[1]);
+ persp.position.set(...v.p);ctr.target.set(...v.t);ctr.maxDistance=v.md;ctr.update();resize()}
+$('mH').onclick=()=>setMode('house');$('mK').onclick=()=>setMode('kitchen');$('mB').onclick=()=>setMode('bath');$('mW').onclick=()=>setMode('wc');
+setMode('house'); // the page opens on the whole house
 $('v3').onclick=()=>setView(false);$('vt').onclick=()=>setView(true);
 $('tDim').onclick=e=>{showDim=!showDim;dimG.visible=showDim;press(e.currentTarget,showDim)};
 $('tLab').onclick=e=>{showLab=!showLab;press(e.currentTarget,showLab)};
 $('tUp').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';press(e.currentTarget,on);groups.upper.visible=on&&cam===persp};
+function setBalc(k){Object.entries(balG).forEach(([n,g])=>g.visible=n===k);press($('bR'),k==='rail');press($('bC'),k==='cam');press($('bP'),k==='pvc');store.set('balc',k)}
+$('bR').onclick=()=>setBalc('rail');$('bC').onclick=()=>setBalc('cam');$('bP').onclick=()=>setBalc('pvc');setBalc(store.get('balc','cam'));
 $('tFr').onclick=e=>{const on=!groups.fridge.visible;groups.fridge.visible=on;press(e.currentTarget,on)};
 
 // ---- tile textures ----
