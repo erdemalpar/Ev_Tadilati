@@ -444,7 +444,7 @@ box(T,HC,BDW,-T/2,HC/2,-T-BDW/2,hwall,house);
 // antre: entrance door in the north wall, radiator to its right; salon door + corridor opening in the south wall
 hwX(-T/2,XA,0,[[-1.95,-1.05]]);hwZ(XA,0,D);
 box(0.5,0.55,0.08,-0.5,0.42,0.12,mat.white,house);
-hwX(D,XS,-T/2,[[-2.1,-1.4],[-1.15,-0.1]],[[-5.9,-4.1]]);hwX(D+T/2,0,XT,[],[],WH);hwX(D+T/2,XT,W);
+hwX(D,XS,-T/2,[[-2.1,-1.4],[-1.15,-0.1]]); // salon: windows only on the balcony sidehwX(D+T/2,0,XT,[],[],WH);hwX(D+T/2,XT,W);
 // tuvalet + banyo east of the corridor, upper corridor between banyo and the rooms
 hwZ(XT,D,ZW,[],[],WH);hwX(ZW,0,W,[],[],WH);hwX(ZB,0,W,[[0.35,1.1]],[],WH);
 hwZ(0,D,ZW,[[4.0,4.75]],[],WH);hwZ(0,ZW,ZB,[],[],WH);
@@ -454,10 +454,10 @@ hwZ(XS,D,ZR,[[4.4,5.3]],[[5.6,7.6]]);
 // 1. oda
 hwX(Z1,W,XE);hwZ(W,Z1,ZW);hwZ(W,ZW,ZB,[],[],WH);hwZ(W,ZB,ZR,[[7.2,7.95]]);hwZ(XE,Z1,ZR,[],[[5.5,7.2]]);
 // rooms line: salon / 3. oda / corridor end / 2. oda / 1. oda
-hwX(ZR,XS,XE,[[-1.1,-0.4],[2.0,2.8]],[[-6.2,-4.6]]);
+hwX(ZR,XS,XE,[[-1.1,-0.4],[2.0,2.8]]);
 // 2. and 3. oda
 hwZ(XR3,ZR,ZE,[],[[9.2,10.6]]);hwZ(-0.25,ZR,ZE);hwZ(XR2,ZR,ZE,[],[[9.2,10.6]]);
-hwX(ZE,XR3,XR2,[],[[-3.4,-2.5],[-1.6,-0.7],[0.6,2.4]]);
+hwX(ZE,XR3,XR2); // no windows on this side of 2. and 3. oda
 // floors: new tiles where the tiler works (antre, corridors, tuvalet, banyo), laminate in rooms
 [[XA,0,0,D],[XK,D,0,ZR],[0,ZB,W,ZR]].forEach(r=>floorRect(...r,mat.floor,tileUV));
 [[XS,D,XK,ZR],[W,Z1,XE,ZR],[-0.25,ZR,XR2,ZE],[XR3,ZR,-0.25,ZE]].forEach(r=>floorRect(...r,lamMat,lamUV));
