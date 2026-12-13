@@ -18,11 +18,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 </head>
 <body>
 <style>
-header{max-width:1400px;margin:0 auto;padding:18px 16px 4px}
+header{margin:0;padding:18px 5px 4px}
 h1{font-size:clamp(28px,4.5vw,42px);line-height:1.05;margin:0 0 6px;font-weight:600}
 header p{margin:0;color:var(--mut);max-width:80ch}
-main{max-width:1400px;margin:12px auto 32px;padding:0 16px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
-@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
+main{margin:12px 0 32px;padding:0 5px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:10px;align-items:start}
+main.pc{grid-template-columns:minmax(0,1fr) 48px}
+@media(max-width:980px){main,main.pc{grid-template-columns:minmax(0,1fr)}}
 #stage{position:relative;height:min(74vh,720px);min-height:380px;border-radius:14px;overflow:hidden;background:var(--panel)}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -62,6 +63,14 @@ main{max-width:1400px;margin:12px auto 32px;padding:0 16px;display:grid;grid-tem
 
 <style>
 aside{background:var(--panel);border-radius:14px;padding:14px;position:sticky;top:12px}
+/* collapsible side panel: collapsed it shrinks to a thin bar so the 3D view gets the width */
+.ptog{width:100%;min-height:44px;margin:0 0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;font-size:15px;font-weight:600}
+.ptog::after{content:'›';font-size:22px;line-height:1;color:var(--mut)}
+main.pc aside{padding:4px}
+main.pc .ptog{margin:0;min-height:220px;padding:12px 0;flex-direction:column;justify-content:center;writing-mode:vertical-rl;border:0}
+main.pc .ptog::after{content:'‹';writing-mode:horizontal-tb}
+main.pc #pbody{display:none}
+@media(max-width:980px){main.pc .ptog{min-height:44px;writing-mode:horizontal-tb;flex-direction:row;justify-content:space-between;padding:0 12px}main.pc .ptog::after{content:'⌄'}}
 @media(max-width:980px){aside{position:static}}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}
 .tabs button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:500}
@@ -86,8 +95,18 @@ aside{background:var(--panel);border-radius:14px;padding:14px;position:sticky;to
 .sw button[aria-pressed=true] i{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 h3{font-size:15px;margin:4px 0}
 .note{font-size:13px;color:var(--mut);margin:10px 0 0}
+/* tile list accordion, closed by default */
+.acc{border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.acc summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;font-weight:600;font-size:15px}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:'';width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin:0 2px 4px 0;flex:none;transition:transform .2s}
+.acc[open] summary::after{transform:rotate(-135deg);margin:4px 2px 0 0}
+.acc summary .cnt{font-weight:400;margin-left:auto}
+.acc[open]{padding-bottom:12px}
 </style>
 <aside>
+<button type="button" class="ptog" id="ptog" aria-controls="pbody" aria-expanded="true">Karo ve renk paneli</button>
+<div id="pbody">
 <div class="tabs" role="tablist">
 <button role="tab" id="tab-floor" aria-selected="true">Zemin</button>
 <button role="tab" id="tab-wall" aria-selected="false">Tezgâh arası</button>
@@ -96,20 +115,29 @@ h3{font-size:15px;margin:4px 0}
 <div id="pane-tiles">
 <div class="cur"><img id="cImg" alt=""><div><b id="cName">—</b><span id="cMeta"></span><a id="cLink" href="#" target="_blank" rel="noopener">Bien'de ürüne bak</a></div></div>
 <div class="nav"><button class="tb" id="prev">← Önceki</button><button class="tb" id="next">Sonraki →</button></div>
+<details class="acc" id="tileAcc"><summary><span>Tüm karo seçenekleri</span><span class="cnt" id="cnt"></span></summary>
 <div class="chips" id="chips"></div>
-<div class="cnt" id="cnt"></div>
 <div class="grid" id="grid"></div>
 <p class="note">Görseller ve bilgiler bienseramik.com.tr ve qua.com.tr'den alındı. Ekrandaki doku tek bir karonun tekrarıdır; gerçek renk ve damar dağılımı showroomda farklı görünebilir.</p>
+</details>
 </div>
 <div id="pane-col" hidden>
 <h3>Dolap rengi (MDF balon kapak)</h3><div class="sw" id="swCab"></div>
 <h3>Tezgâh</h3><div class="sw" id="swTop"></div>
 </div>
+</div>
 </aside>
+<script>
+(()=>{const m=document.querySelector('main'),b=document.getElementById('ptog');
+ const set=open=>{m.classList.toggle('pc',!open);b.setAttribute('aria-expanded',open);b.title=open?'Paneli gizle':'Paneli aç';try{localStorage.setItem('mk_panel',open?'1':'0')}catch(e){}};
+ let v=null;try{v=localStorage.getItem('mk_panel')}catch(e){}
+ set(v==='1'); // closed by default so the plan gets the full width
+ b.onclick=()=>set(m.classList.contains('pc'))})();
+</script>
 </main>
 
 <style>
-#notes{max-width:1400px;margin:0 auto 40px;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 32px}
+#notes{margin:0 0 40px;padding:0 5px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 32px}
 #notes h2{font-size:18px;margin:0 0 4px}
 #notes ul{margin:0;padding-left:18px}
 </style>
@@ -128,17 +156,32 @@ h3{font-size:15px;margin:4px 0}
 </section>
 
 <style>
-#isc{max-width:1400px;margin:0 auto 48px;padding:0 16px}
+#isc{margin:0 0 48px;padding:0 5px}
 #isc>h2{font-size:clamp(22px,3vw,28px);margin:0 0 4px}
 #isc>p{margin:0 0 14px;color:var(--mut);max-width:90ch}
-.ihead{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px;align-items:start;margin-bottom:16px}
-@media(max-width:720px){.ihead{grid-template-columns:minmax(0,1fr)}}
+.ihead{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;align-items:start;margin-bottom:14px}
+@media(max-width:520px){.ihead{grid-template-columns:minmax(0,1fr)}}
+/* contractor items and extra items side by side, stacked on narrow screens */
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+@media(max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}}
+.col{display:grid;gap:0;align-content:start;min-width:0}
+.col .cards{grid-template-columns:minmax(0,1fr)}
+.colh{font-size:19px;margin:0 0 10px}
+.colp{margin:-4px 0 10px;color:var(--mut);font-size:14px}
+.totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+@media(max-width:640px){.totals{grid-template-columns:minmax(0,1fr)}}
+.totals div{background:var(--panel);border-radius:14px;padding:12px 16px}
+.totals span{display:block;font-size:13px;color:var(--mut)}
+.totals b{font-size:22px;font-variant-numeric:tabular-nums}
+.totals .g b{color:var(--acc)}
 .ihead img{width:100%;border-radius:10px;cursor:zoom-in;display:block}
 .sum{background:var(--panel);border-radius:14px;padding:14px 16px}
 .sum table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .sum td{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top}
 .sum td:last-child{text-align:right;white-space:nowrap;padding-left:12px}
 .sum tr.tot td{border-bottom:0;font-weight:600;font-size:17px;padding-top:10px}
+.sum tr.sub td{border-bottom:0;padding-top:10px;color:var(--mut)}
+.sum tr.disc td{color:var(--acc)}
 .sum .warn{margin:10px 0 0;font-size:14px;color:var(--mut)}
 .sum .warn b{color:var(--acc)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px}
@@ -163,12 +206,23 @@ h3{font-size:15px;margin:4px 0}
 <section id="isc" aria-labelledby="isc-h">
 <h2 id="isc-h">Usta işçilik teklifi</h2>
 <p>Ustanın elle yazdığı nottan aktarıldı. Her kalemin yanında ilgili yerin bugünkü hâli (ev videosundan kareler) ve seçilen ürünlerin örnek görselleri var. Görsellere tıklayınca büyür.</p>
+<div class="totals" id="totals"></div>
+<div class="cols">
+<div class="col">
+<h3 class="colh">Usta işçilik kalemleri</h3>
 <div class="ihead">
-<div class="sum"><table id="iscTable"></table>
-<p class="warn" id="iscWarn"></p></div>
+<div class="sum"><table id="iscTable"></table></div>
 <figure style="margin:0"><img src="media/foto/usta-notu.webp" alt="Ustanın işçilik fiyatlarını yazdığı defter sayfası" data-cap="Ustanın notu (asıl kaynak)" loading="lazy"></figure>
 </div>
 <div class="cards" id="iscCards"></div>
+</div>
+<div class="col">
+<h3 class="colh">Ek kalemler (ürün ve diğer işler)</h3>
+<p class="colp">Ustanın notunda olmayan, ayrıca fiyatı alınan kalemler.</p>
+<div class="sum" style="margin-bottom:14px"><table id="ekTable"></table></div>
+<div class="cards" id="ekCards"></div>
+</div>
+</div>
 <h2 style="font-size:20px;margin:22px 0 8px">Evin bugünkü hâli (video)</h2>
 <div class="media" style="grid-template-columns:repeat(auto-fill,minmax(160px,220px))">
 <figure><video src="media/video/evin-tamami.mp4" controls preload="none" playsinline poster="media/frames/koridor.jpg"></video><figcaption>Evin tamamı · 4 dk 21 sn</figcaption></figure>
@@ -201,13 +255,57 @@ const items=[
   d:['Tuvaletin fayansı','Tuvaletin su tesisatı','2 klozetin montajı (alaturka yerine asma klozet)'],
   m:[[F('wc3'),'Bugün: alaturka'],[F('wc2'),'Bugün: lavabo'],[P('lavabo-conza-45.jpg'),'Orka Conza 45']]}
 ];
-const fmt=n=>n.toLocaleString('tr-TR')+' TL';
-const sum=items.reduce((a,b)=>a+b.tl,0);
-document.getElementById('iscTable').innerHTML=items.map(i=>`<tr><td>${i.t}</td><td>${fmt(i.tl)}</td></tr>`).join('')+`<tr class="tot"><td>Kalemlerin toplamı</td><td>${fmt(sum)}</td></tr>`;
-document.getElementById('iscWarn').innerHTML=`Notun altında toplam <b>270.000 TL</b> yazıyor (300.000 TL üstü çizilmiş). Kalemler toplandığında ise <b>${fmt(sum)}</b> çıkıyor, aradaki ${fmt(sum-270000)} farkı ustayla netleştir.`;
+const fmt=n=>n==null?'Fiyat bekleniyor':n.toLocaleString('tr-TR',{maximumFractionDigits:2})+' TL';
+// extra items priced separately (not on the contractor's note); tl:null = price not known yet
+const extra=[
+ {t:'Kombinin mutfak balkonuna taşınması',tl:25000,rooms:['Mutfak balkonu'],
+  d:['Kombinin mutfaktan balkona, mutfağın dış duvarına taşınması'],
+  m:[[F('kombi'),'Bugün: kombi mutfakta'],[F('mutfak-balkon'),'Mutfak balkonu']]},
+ {t:'Banyo dolabı seti',tl:9600,rooms:['Banyo'],
+  d:['Orka Purus: antrasit dolap, beyaz lavabo, ışıklı ayna dolabı'],
+  m:[[P('banyo-dolabi-purus.jpg'),'Orka Purus']]},
+ {t:'Tuvalet dolabı seti',tl:6250,rooms:['Tuvalet'],
+  d:['Orka Conza 45: dar dolap, beyaz lavabo, raflı ayna'],
+  m:[[P('lavabo-conza-45.jpg'),'Orka Conza 45']]},
+ {t:'Banyo havlupanı',tl:800,rooms:['Banyo'],
+  d:['Beyaz havlupan, eski kaloriferin yerine'],m:[]},
+ {t:'Banyo klozeti (gömme rezervuarlı)',tl:11000,rooms:['Banyo'],
+  d:['Asma klozet + gömme rezervuar ve basma paneli'],m:[[F('banyo3'),'Bugün: banyo klozeti']]},
+ {t:'Tuvalet klozeti (gömme rezervuarlı)',tl:11000,rooms:['Tuvalet'],
+  d:['Asma klozet + gömme rezervuar ve basma paneli (alaturkanın yerine)'],m:[[F('wc3'),'Bugün: alaturka']]},
+ {t:'Bien / Baloğlu malzeme teklifi (seramik + yapı kimyasalları)',tl:70343.97,rooms:['Banyo','Tuvalet','Mutfak','Koridor'],
+  d:['Baloğlu İnşaat satış teklifi no 41583, 12.12.2026 · fiyatlar KDV dahil',
+   'QUA Vanya 60x120 zemin seramiği · 66,96 m² · 42.744,05 TL',
+   'Bien Turin Gri 60x120 duvar seramiği · 15,12 m² · 10.059,04 TL',
+   'Sika Ceram FLX 24 gri yapıştırıcı · 26 torba · 13.278,72 TL',
+   'Weber SS 7 yarı elastik izolasyon harcı · 1 adet · 1.869,29 TL',
+   'Weber Joint Sil fuga (açık gri) · 1 torba · 794,47 TL',
+   'Sika Ceram Primer 303 astar · 1 adet · 648,00 TL',
+   'Derz artısı 1 mm seviye klipsli · 2 torba · 475,20 TL',
+   'Derz sabitleme takozu · 2 adet · 475,20 TL'],
+  m:[['t/f141.jpg','Zemin: QUA Vanya'],['t/f129.jpg','Duvar: Bien Turin Gri']]},
+ {t:'Cam balkon + PVC',tl:70000,rooms:['Salon balkonu','Mutfak balkonu'],
+  d:['Salon balkonuna gri çerçeveli cam balkon','Mutfak balkonuna PVC doğrama (alt duvar + camlar)'],
+  m:[[F('salon-balkon'),'Bugün: salon balkonu'],[F('mutfak-balkon'),'Bugün: mutfak balkonu']]},
+ {t:'Ev taşıma ücreti',tl:25000,rooms:['Tüm ev'],
+  d:['Nakliye / taşınma'],m:[]},
+ {t:'Fayans nakliyesi',tl:1800,rooms:['Banyo','Tuvalet','Mutfak','Koridor'],
+  d:['Fayansların eve getirilmesi'],m:[['t/f141.jpg','Zemin: QUA Vanya'],['t/f129.jpg','Duvar: Bien Turin Gri']]},
+ {t:'Hamal ücreti',tl:3000,rooms:['Tüm ev'],
+  d:['Malzemelerin taşınması / kata çıkarılması'],m:[]}
+];
+const sum=items.reduce((a,b)=>a+b.tl,0),NET=270000; // agreed discounted total from the contractor
+document.getElementById('iscTable').innerHTML=items.map(i=>`<tr><td>${i.t}</td><td>${fmt(i.tl)}</td></tr>`).join('')+`<tr class="sub"><td>Kalemlerin toplamı</td><td><s>${fmt(sum)}</s></td></tr><tr class="disc"><td>Usta indirimi</td><td>−${fmt(sum-NET)}</td></tr><tr class="tot"><td>İndirimli toplam</td><td>${fmt(NET)}</td></tr>`;
 document.getElementById('iscCards').innerHTML=items.map(i=>`<article class="card"><header><h3>${i.t}</h3><span class="tl">${fmt(i.tl)}</span></header>
 <div class="rooms">${i.rooms.map(r=>`<span>${r}</span>`).join('')}</div><ul>${i.d.map(x=>`<li>${x}</li>`).join('')}</ul>
 <div class="media">${i.m.map(([s,c,k])=>`<figure>${k==='v'?`<video src="${s}" controls preload="metadata" playsinline></video>`:`<img src="${s}" alt="${c}" data-cap="${c}" loading="lazy">`}<figcaption>${c}</figcaption></figure>`).join('')}</div></article>`).join('');
+const ekSum=extra.reduce((a,b)=>a+(b.tl||0),0);
+document.getElementById('ekTable').innerHTML=extra.map(i=>`<tr><td>${i.t}</td><td>${fmt(i.tl)}</td></tr>`).join('')+
+ `<tr class="tot"><td>Ek kalemler toplamı</td><td>${fmt(ekSum)}</td></tr>`;
+document.getElementById('totals').innerHTML=`<div><span>Usta işçilik (indirimli)</span><b>${fmt(NET)}</b></div><div><span>Ek kalemler</span><b>${fmt(ekSum)}</b></div><div class="g"><span>Genel toplam</span><b>${fmt(NET+ekSum)}</b></div>`;
+document.getElementById('ekCards').innerHTML=extra.map(i=>`<article class="card"><header><h3>${i.t}</h3><span class="tl">${fmt(i.tl)}</span></header>
+<div class="rooms">${i.rooms.map(r=>`<span>${r}</span>`).join('')}</div><ul>${i.d.map(x=>`<li>${x}</li>`).join('')}</ul>
+${i.m.length?`<div class="media">${i.m.map(([s,c])=>`<figure><img src="${s}" alt="${c}" data-cap="${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('')}</div>`:''}</article>`).join('');
 const dlg=document.getElementById('lbx'),di=dlg.querySelector('img'),dp=dlg.querySelector('p');
 document.getElementById('isc').addEventListener('click',e=>{const im=e.target.closest('img[data-cap]');if(!im)return;di.src=im.src;di.alt=im.alt;dp.textContent=im.dataset.cap;dlg.showModal()});
 dlg.addEventListener('click',e=>{if(e.target!==di)dlg.close()});
@@ -646,7 +744,7 @@ function pick(k,it){sel[k]=it.img;store.set(k+'_v2',it.img);(k==='floor'?applyFl
 function render(){const k=tab,it=cur(k),L=list(k);
  $('cImg').src=it.img;$('cName').textContent=it.n;$('cMeta').textContent=[it.s+' cm',it.c,it.f,it.d].filter(Boolean).join(' · ');$('cLink').href=it.url;$('cLink').textContent=(it.url.includes('qua.com.tr')?"QUA'da":"Bien'de")+' ürüne bak';
  $('chips').innerHTML=CH_[k].map(c=>`<button aria-pressed="${filt[k]===c}" data-c="${c}">${c}</button>`).join('');
- $('cnt').textContent=`${L.length} seçenek · açıktan koyuya sıralı`;
+ $('cnt').textContent=`${L.length} seçenek`;
  $('grid').innerHTML=L.map((x,i)=>`<button data-i="${i}" aria-pressed="${x.img===it.img}" title="${x.n.replace(/"/g,'&quot;')} — ${x.s} cm, ${x.f}"><img src="${x.img}" alt="" loading="lazy"></button>`).join('')}
 $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt[tab]=b.dataset.c;store.set('f'+tab,filt[tab]);render()};
 $('grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick(tab,list(tab)[+b.dataset.i])};
