@@ -55,8 +55,8 @@ main{max-width:1400px;margin:12px auto 32px;padding:0 16px;display:grid;grid-tem
 <span style="width:1px;background:var(--line);margin:0 4px"></span>
 <span style="align-self:center;font-size:13px;color:var(--muted,#9aa0a6)">Mutfak balkonu:</span>
 <button class="tb" id="bR" aria-pressed="false">Korkuluk</button>
-<button class="tb" id="bC" aria-pressed="true">Cam balkon</button>
-<button class="tb" id="bP" aria-pressed="false">PVC</button>
+<button class="tb" id="bC" aria-pressed="false">Cam balkon</button>
+<button class="tb" id="bP" aria-pressed="true">PVC</button>
 </div>
 </div>
 
@@ -568,7 +568,7 @@ houseLabs.push(['Giriş kapısı',new THREE.Vector3(-1.5,0.15,0.45)],['Salon bal
 // ---- focus views: the banyo or the tuvalet on its own ----
 // Each room's meshes also go on their own render layer; the camera then shows only that layer.
 const ROOMS={bath:{x0:0,z0:ZW,x1:W,z1:ZB},wc:{x0:0,z0:D,x1:XT,z1:ZW}},LAYER={bath:1,wc:2};
-const halfWall=[],HALF=WH/2; // corridor-side wall (x=0) of both rooms, lowered to half height in these views
+const halfWall=[],HALF=WH/2; // corridor-side wall (x=0) of both rooms, lowered to half height in the house, banyo and tuvalet views
 house.updateMatrixWorld(true);
 {const bb=new THREE.Box3(),c=new THREE.Vector3(),e=T/2+0.02;
  house.traverse(o=>{if(!o.isMesh)return;bb.setFromObject(o);bb.getCenter(c);
@@ -606,14 +606,14 @@ frame();
 const press=(b,on)=>b.setAttribute('aria-pressed',on);
 function setView(top){cam=top?ortho:persp;ctr.enabled=!top;press($('v3'),!top);press($('vt'),top);groups.upper.visible=!top&&$('tUp').getAttribute('aria-pressed')==='true'}
 // views: c = plan-view centre (x,z), p/t = 3D camera position and target, md = max zoom-out
-const VIEWS={house:{b:'mH',c:[(HB.x0+HB.x1)/2,(HB.z0+HB.z1)/2],p:[-3.3,5.5,-4.3],t:[1.2,0.2,2.9],md:35},
+const VIEWS={house:{b:'mH',c:[(HB.x0+HB.x1)/2,(HB.z0+HB.z1)/2],p:[-6.0,11.0,-6.0],t:[-1.2,0,5.0],md:35},
  kitchen:{b:'mK',c:[W/2,D/2-0.5],p:[-1.4,2.85,-0.1],t:[1.9,1.0,2.0],md:16},
  bath:{b:'mB',c:[W/2,(ZW+ZB)/2],p:[-1.0,4.4,6.4],t:[1.6,0.4,6.1],md:14},
  wc:{b:'mW',c:[XT/2,(D+ZW)/2],p:[-2.3,2.9,4.5],t:[1.1,0.6,4.35],md:14}};
 function setMode(m){mode=m;const h=m!=='kitchen',L=LAYER[m]||0,v=VIEWS[m];
  house.visible=h;groups.walls.visible=!h;groups.upper.visible=cam===persp&&$('tUp').getAttribute('aria-pressed')==='true';
  Object.values(VIEWS).forEach(x=>press($(x.b),x===v));
- persp.layers.set(L);ortho.layers.set(L);sun.shadow.camera.layers.set(L);setHalf(L>0);
+ persp.layers.set(L);ortho.layers.set(L);sun.shadow.camera.layers.set(L);setHalf(h); // corridor-side wall of banyo + tuvalet at half height in every house view
  ortho.up.set(0,0,h?1:-1);ortho.position.set(v.c[0],20,v.c[1]);ortho.lookAt(v.c[0],0,v.c[1]);
  persp.position.set(...v.p);ctr.target.set(...v.t);ctr.maxDistance=v.md;ctr.update();resize()}
 $('mH').onclick=()=>setMode('house');$('mK').onclick=()=>setMode('kitchen');$('mB').onclick=()=>setMode('bath');$('mW').onclick=()=>setMode('wc');
@@ -623,7 +623,7 @@ $('tDim').onclick=e=>{showDim=!showDim;dimG.visible=showDim;press(e.currentTarge
 $('tLab').onclick=e=>{showLab=!showLab;press(e.currentTarget,showLab)};
 $('tUp').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';press(e.currentTarget,on);groups.upper.visible=on&&cam===persp};
 function setBalc(k){Object.entries(balG).forEach(([n,g])=>g.visible=n===k);press($('bR'),k==='rail');press($('bC'),k==='cam');press($('bP'),k==='pvc');store.set('balc',k)}
-$('bR').onclick=()=>setBalc('rail');$('bC').onclick=()=>setBalc('cam');$('bP').onclick=()=>setBalc('pvc');setBalc(store.get('balc','cam'));
+$('bR').onclick=()=>setBalc('rail');$('bC').onclick=()=>setBalc('cam');$('bP').onclick=()=>setBalc('pvc');setBalc(store.get('balc','pvc'));
 $('tFr').onclick=e=>{const on=!groups.fridge.visible;groups.fridge.visible=on;press(e.currentTarget,on)};
 
 // ---- tile textures ----
