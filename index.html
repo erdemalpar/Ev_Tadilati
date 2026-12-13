@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mutfak 3D kroki</title>
+<title>Anneannemin Yeni Evi</title>
 <meta name="claude:search" content="Bir mutfağın üç boyutlu, döndürülebilir tasarım krokisi: gri balon kapaklı L mutfak dolabı, siyah evye, ocak, fırın ve davlumbaz, gri bulaşık makinesi. Kullanıcı Bien Seramik'in gri yer karolarını ve beyaz/gri duvar karolarını, dolap ve tezgâh rengini ekrandan değiştirip kombinleri karşılaştırır. Mutfak planlayıcı, iç mimari maket, karo seçici gibi.">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -19,7 +19,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 <body>
 <style>
 header{margin:0;padding:18px 5px 4px}
-h1{font-size:clamp(28px,4.5vw,42px);line-height:1.05;margin:0 0 6px;font-weight:600}
+h1{font-size:clamp(24px,3.5vw,34px);line-height:1.1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 header p{margin:0;color:var(--mut);max-width:80ch}
 main{margin:12px 0 32px;padding:0 5px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:10px;align-items:start}
 main.pc{grid-template-columns:minmax(0,1fr) 48px}
@@ -35,8 +35,7 @@ main.pc{grid-template-columns:minmax(0,1fr) 48px}
 .tb[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
 <header>
-<h1>Mutfak — yeni düzen</h1>
-<p>Gri balon kapaklı L dolap, siyah evye, ocak, fırın ve davlumbaz, gri bulaşık makinesi. Sağdaki panelden Bien'in karolarını ve renkleri değiştirip kombinleri karşılaştır.</p>
+<h1>Anneannemin Yeni Evi</h1>
 </header>
 <main>
 <div>
@@ -60,8 +59,8 @@ main.pc{grid-template-columns:minmax(0,1fr) 48px}
 <button class="tb" id="bP" aria-pressed="true">PVC</button>
 <span style="width:1px;background:var(--line);margin:0 4px"></span>
 <span style="align-self:center;font-size:13px;color:var(--muted,#9aa0a6)">Banyo ve tuvalet fayansı:</span>
-<button class="tb" id="fT" aria-pressed="true">Zemin Turin · Duvar Vanya</button>
-<button class="tb" id="fV" aria-pressed="false">Zemin Vanya · Duvar Turin</button>
+<button class="tb" id="fV" aria-pressed="true">Vanya · klozet duvarı Turin</button>
+<button class="tb" id="fT" aria-pressed="false">Turin · klozet duvarı Vanya</button>
 </div>
 </div>
 
@@ -93,6 +92,11 @@ main.pc #pbody{display:none}
 .grid button{padding:0;border:2px solid transparent;border-radius:8px;background:var(--line);aspect-ratio:1;overflow:hidden}
 .grid button[aria-pressed=true]{border-color:var(--acc)}
 .grid img{width:100%;height:100%;object-fit:cover;display:block}
+.sty{display:grid;gap:6px;margin:6px 0 16px}
+.sty button{text-align:left;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;display:grid;gap:2px;min-height:44px}
+.sty button b{font-size:14px;font-weight:600}
+.sty button span{font-size:12px;color:var(--mut)}
+.sty button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .sw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
 .sw button{width:64px;padding:0;border:0;background:none;font-size:12px;color:var(--mut);text-align:center}
 .sw i{display:block;height:48px;border-radius:10px;border:2px solid var(--line);margin-bottom:4px}
@@ -126,8 +130,9 @@ h3{font-size:15px;margin:4px 0}
 </details>
 </div>
 <div id="pane-col" hidden>
-<h3>Dolap rengi (MDF balon kapak)</h3><div class="sw" id="swCab"></div>
-<h3>Tezgâh</h3><div class="sw" id="swTop"></div>
+<h3>Dolap modeli (ustanın örnekleri)</h3><div class="sty" id="swStyle"></div>
+<h3>Dolap rengi</h3><div class="sw" id="swCab"></div>
+<h3>Tezgâh (mermerit, simli)</h3><div class="sw" id="swTop"></div>
 </div>
 </div>
 </aside>
@@ -397,12 +402,40 @@ const toW=(run,u,y,v)=>run==='E'?new THREE.Vector3(W-v,y,u):new THREE.Vector3(W-
 function rr(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
 const gcache={};
 function ext(w,h,r,depth,bev){const k=[w,h,r,depth,bev].join();return gcache[k]||(gcache[k]=new THREE.ExtrudeGeometry(rr(w,h,r),{depth,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:4,curveSegments:6}))}
-// balloon front: rounded slab + pillowed center panel
-function front(g,uc,yc,w,h,vf,handle){
- const a=new THREE.Mesh(ext(w-0.02,h-0.02,0.025,0.006,0.008),mat.cab);a.position.set(uc,yc,vf);a.castShadow=a.receiveShadow=true;g.add(a);
- if(w>0.25&&h>0.25){const p=new THREE.Mesh(ext(w-0.14,h-0.14,0.04,0.002,0.012),mat.cab);p.position.set(uc,yc,vf+0.012);p.castShadow=true;g.add(p)}
- if(handle){const hy=handle==='top'?yc+h/2-0.06:handle==='bot'?yc-h/2+0.06:yc;box(Math.min(0.16,w-0.08),0.012,0.012,uc,hy,vf+0.045,mat.steel,g);
-  [-1,1].forEach(s=>box(0.01,0.01,0.03,uc+s*Math.min(0.07,w/2-0.05),hy,vf+0.03,mat.steel,g))}}
+// cabinet styles taken from the contractor's example kitchens; every front is built in all styles and VAR toggles them
+const VAR=[];const vis=(o,f)=>{VAR.push({o,f});return o};
+const STYLES={
+ balon:{n:'Gri balon kapak',d:'Mevcut tasarım · çelik çubuk kulp',front:'balon',hd:'bar',cab:'#a4a6a5',top:'gri',r:.45},
+ kasmir:{n:'Kaşmir mat',d:'Düz kapak · siyah düğme kulp',front:'flat',hd:'knob',cab:'#cdc5b6',top:'beyaz',r:.6},
+ beyaz:{n:'Beyaz parlak · cam vitrin',d:'Kulpsuz (gola) · siyah çerçeveli cam üst dolap',front:'flat',hd:'gola',cab:'#efefed',top:'beyaz',r:.12,glass:'beyaz'},
+ siyah:{n:'Beyaz parlak · siyah gola',d:'Siyah gola profil · füme vitrinler · gri simli tezgâh',front:'flat',hd:'bgola',cab:'#efefed',top:'gri',r:.12,glass:'siyah'}};
+const mk={knob:M({color:0x1b1b1c,roughness:.4}),gola:M({color:0x8c8d8e,roughness:.6}),bgola:M({color:0x151516,roughness:.35}),
+ frameB:M({color:0x161718,roughness:.4}),frameA:M({color:0x3b3f44,roughness:.4}),
+ smoke:M({color:0x7f868c,transparent:true,opacity:.42,roughness:.05}),led:M({color:0xffe6b0,emissive:0xffc66e,emissiveIntensity:.9}),inside:M({color:0x34363a,roughness:.6})};
+// fronts: balloon (rounded slab + pillowed panel) or flat slab, plus the handle of each style; noG = styles that show glass here instead
+function front(g,uc,yc,w,h,vf,handle,noG=[]){
+ const solid=st=>!noG.includes(st);
+ const bal=st=>STYLES[st].front==='balon'&&solid(st),flat=st=>STYLES[st].front==='flat'&&solid(st),hd=k=>st=>STYLES[st].hd===k&&solid(st);
+ const a=new THREE.Mesh(ext(w-0.02,h-0.02,0.025,0.006,0.008),mat.cab);a.position.set(uc,yc,vf);a.castShadow=a.receiveShadow=true;g.add(vis(a,bal));
+ if(w>0.25&&h>0.25){const p=new THREE.Mesh(ext(w-0.14,h-0.14,0.04,0.002,0.012),mat.cab);p.position.set(uc,yc,vf+0.012);p.castShadow=true;g.add(vis(p,bal))}
+ vis(box(w-0.006,h-0.006,0.02,uc,yc,vf+0.01,mat.cab,g),flat);
+ if(!handle)return;
+ const hy=handle==='top'?yc+h/2-0.06:handle==='bot'?yc-h/2+0.06:yc;
+ vis(box(Math.min(0.16,w-0.08),0.012,0.012,uc,hy,vf+0.045,mat.steel,g),hd('bar'));
+ [-1,1].forEach(s=>vis(box(0.01,0.01,0.03,uc+s*Math.min(0.07,w/2-0.05),hy,vf+0.03,mat.steel,g),hd('bar')));
+ // black knob: near the top edge on doors, near the bottom on wall units, centred on drawers
+ const ky=handle==='top'?yc+h/2-0.07:handle==='bot'?yc-h/2+0.07:yc+h/2-0.06;
+ const k=new THREE.Mesh(new THREE.CylinderGeometry(0.016,0.012,0.028,18),mk.knob);k.rotation.x=Math.PI/2;k.position.set(uc,ky,vf+0.034);k.castShadow=true;g.add(vis(k,hd('knob')));
+ // handleless: a recessed grip line along the opening edge (grey on white, black profile on the black-gola style)
+ const ey=handle==='bot'?yc-h/2+0.004:yc+h/2-0.004;
+ vis(box(w-0.006,0.012,0.006,uc,ey,vf+0.021,mk.gola,g),hd('gola'));
+ vis(box(w-0.006,0.022,0.008,uc,ey,vf+0.022,mk.bgola,g),hd('bgola'))}
+// glass display door (wall units) for the styles that have a vitrine on this unit
+function glassFront(g,uc,yc,w,h,vf,st){const show=x=>x===st,fm=st==='siyah'?mk.frameA:mk.frameB,f=0.028,z=vf+0.012;
+ [[w,f,uc,yc+h/2-f/2],[w,f,uc,yc-h/2+f/2],[f,h,uc-w/2+f/2,yc],[f,h,uc+w/2-f/2,yc]].forEach(([a,b,x,y])=>vis(box(a,b,0.024,x,y,z,fm,g),show));
+ vis(box(w-2*f,h-2*f,0.004,uc,yc,vf+0.003,mk.inside,g),show); // dark cabinet interior seen through the glass
+ [yc,yc+h/2-f-0.012].forEach(y=>vis(box(w-2*f,0.008,0.004,uc,y,vf+0.007,mk.led,g),show)); // LED-lit shelf edges
+ vis(box(w-2*f,h-2*f,0.004,uc,yc,z+0.004,mk.smoke,g),show)}
 const VF=CD-0.022;
 function carcass(g,u0,w){box(w,CH-0.1,CD-0.03,u0+w/2,0.1+(CH-0.1)/2,(CD-0.03)/2,mat.cab,g);box(w,0.1,CD-0.08,u0+w/2,0.05,(CD-0.08)/2,mat.plinth,g)}
 const labs=[];
@@ -419,10 +452,11 @@ function base(run,u0,w,kind){const g=runG[run],uc=u0+w/2,fh=CH-0.1-0.006,fy=0.1+
   labs.push(['Ankastre fırın (siyah)',toW(run,uc,0.45,CD+0.08)]);return}
  const n=w>=0.75?2:1;for(let i=0;i<n;i++){const dw=w/n;front(g,u0+dw*i+dw/2,fy,dw-0.003,fh,VF,'top')}
  if(kind==='sink')labs.push(['Siyah evye',toW(run,uc,1.1,0.3)]);}
-function upper(run,u0,w,y0,h,kind){const g=runG[run+'u'],uc=u0+w/2,UD=0.35;
+function upper(run,u0,w,y0,h,kind,gl=[]){const g=runG[run+'u'],uc=u0+w/2,UD=0.35;
  box(w,h,UD-0.03,uc,y0+h/2,(UD-0.03)/2,mat.cab,g);
  if(kind==='blind')return;
- const n=w>=0.75?2:1;for(let i=0;i<n;i++){const dw=w/n;front(g,u0+dw*i+dw/2,y0+h/2,dw-0.003,h-0.004,UD-0.022,'bot')}}
+ const n=w>=0.75?2:1;for(let i=0;i<n;i++){const dw=w/n,c=u0+dw*i+dw/2;front(g,c,y0+h/2,dw-0.003,h-0.004,UD-0.022,'bot',gl);
+  gl.forEach(st=>glassFront(g,c,y0+h/2,dw-0.003,h-0.004,UD-0.022,st))}}
 
 // East run (u = z from window wall)
 [[0,0.3,'door'],[0.3,0.8,'sink'],[1.1,0.6,'dw'],[1.7,0.7,'drawer'],[2.4,0.6,'door']].forEach(([u,w,k])=>base('E',u,w,k));
@@ -430,7 +464,7 @@ function upper(run,u0,w,y0,h,kind){const g=runG[run+'u'],uc=u0+w/2,UD=0.35;
 [[0,0.6,'blind'],[0.6,0.6,'oven'],[1.2,0.6,'door']].forEach(([u,w,k])=>base('S',u,w,k));
 // countertops
 const topE=box(CD+0.02,0.04,D,W-(CD+0.02)/2,TOP-0.02,D/2,mat.top);
-const topS=box(1.8-CD-0.02,0.04,CD+0.02,W-1.8+(1.8-CD-0.02)/2,TOP-0.02,D-(CD+0.02)/2,mat.top);
+const topS=box(1.8-CD-0.02,0.04,CD+0.02,W-1.8+(1.8-CD-0.02)/2,TOP-0.02,D-(CD+0.02)/2,mat.topS=mat.top.clone());
 // black sink + faucet (E run u 0.3–1.1)
 {const g=runG.E;box(0.76,0.012,0.48,0.7,TOP+0.006,0.32,mat.black,g);box(0.4,0.004,0.36,0.58,TOP+0.013,0.33,mat.blackG,g);box(0.24,0.004,0.36,0.93,TOP+0.013,0.33,mat.ring,g);
  const c=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.022,0.32,16),mat.black);c.position.set(0.58,TOP+0.16,0.07);g.add(c);
@@ -443,7 +477,8 @@ const topS=box(1.8-CD-0.02,0.04,CD+0.02,W-1.8+(1.8-CD-0.02)/2,TOP-0.02,D-(CD+0.0
 {const g=runG.S;box(0.6,0.1,0.5,0.9,1.61,0.25,mat.black,g);box(0.58,0.004,0.48,0.9,1.558,0.25,mat.blackG,g);box(0.6,0.12,0.012,0.9,1.62,0.505,mat.blackG,g);box(0.3,0.3,0.25,0.9,1.81,0.125,mat.black,g);
  labs.push(['Davlumbaz (siyah)',toW('S',0.9,1.75,0.55)])}
 // uppers
-[[0,0.6],[0.6,0.6],[1.2,0.6],[1.8,0.6],[2.4,0.6]].forEach(([u,w])=>upper('E',u,w,1.5,0.72));
+// vitrines: one glass unit near the corner (white gloss), two glass units mid-run (black gola)
+[[0,0.6],[0.6,0.6,['siyah']],[1.2,0.6,['siyah']],[1.8,0.6],[2.4,0.6,['beyaz']]].forEach(([u,w,gl])=>upper('E',u,w,1.5,0.72,undefined,gl));
 box(0.35,0.72,0.25,W-0.175,1.86,3.125,mat.cab,groups.upper);
 upper('S',0,0.6,1.5,0.72,'blind');upper('S',0.6,0.6,1.96,0.26);upper('S',1.2,0.6,1.5,0.72);upper('S',1.8,0.7,1.95,0.27);
 
@@ -548,7 +583,7 @@ hwX(-T/2,XA,0,[[-1.95,-1.05]]);hwZ(XA,0,D);
 box(0.5,0.55,0.08,-0.5,0.42,0.12,mat.white,house);
 hwX(D,XS,-T/2,[[-2.1,-1.4],[-1.15,-0.1]]); // salon: windows only on the balcony sidehwX(D+T/2,0,XT,[],[],WH);hwX(D+T/2,XT,W);
 // tuvalet + banyo east of the corridor, upper corridor between banyo and the rooms
-hwZ(XT,D,ZW,[],[],WH);hwX(ZW,0,W,[],[],WH);hwX(ZB,0,W,[[0.35,1.1]],[],WH);
+/* WC east wall starts behind the kitchen wall so its end does not poke through the backsplash */ hwZ(XT,D+T/2,ZW,[],[],WH);hwX(ZW,0,W,[],[],WH);hwX(ZB,0,W,[[0.35,1.1]],[],WH);
 hwZ(0,D,ZW,[[4.0,4.75]],[],WH);hwZ(0,ZW,ZB,[],[],WH);
 // corridor west wall / salon
 hwZ(XK,D,ZR);
@@ -568,21 +603,21 @@ hwX(ZE,XR3,XR2); // no windows on this side of 2. and 3. oda
  const m=new THREE.Mesh(new THREE.PlaneGeometry(bw,z1-z0),mat.balc);m.rotation.x=-Math.PI/2;m.position.set(x0-bw/2,-0.01,(z0+z1)/2);m.receiveShadow=true;house.add(m);
  const pts=[[x0,z0],[x0-bw,z0],[x0-bw,z1-0.5],[x0-bw+0.5,z1],[x0,z1]];
  camBalkon(pts,house,WH)} // cam balkon with grey frames
-// banyo + tuvalet finish: two 60x120 tiles (QUA Vanya, Bien Turin Grey), swappable between floor and walls; default Turin floor, Vanya walls
-const bathFloorM=M({color:0xd6d6d6,roughness:.3}),bathWallM=M({color:0xdedede,roughness:.25});
+// banyo + tuvalet finish: floor and walls QUA Vanya, the toilet (east) wall Bien Turin Grey; the other option swaps the two tiles
+const bathFloorM=M({color:0xd6d6d6,roughness:.3}),bathWallM=M({color:0xdedede,roughness:.25}),bathAccM=M({color:0xdedede,roughness:.25});
 function loadTile(src,m,done){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
  g.strokeStyle='rgba(150,150,150,.55)';g.lineWidth=Math.max(2,c.width/220);g.strokeRect(0,0,c.width,c.height);
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANI;m.map=t;m.needsUpdate=true;done&&done(t)};im.src=src}
-const BT={},bathTile={k:'turin'};
-function applyBathTiles(){const v=BT.vanya,t=BT.turin;if(!v||!t)return;const tf=bathTile.k==='turin';
- bathFloorM.map=tf?t:v;bathWallM.map=tf?v:t;bathFloorM.needsUpdate=bathWallM.needsUpdate=true;
+const BT={},bathTile={k:'vanya'};
+function applyBathTiles(){const v=BT.vanya,t=BT.turin;if(!v||!t)return;const a=bathTile.k==='vanya',main=a?v:t;
+ bathFloorM.map=main;bathWallM.map=main;bathAccM.map=a?t:v;bathFloorM.needsUpdate=bathWallM.needsUpdate=bathAccM.needsUpdate=true;
  if(typeof tileHalfM!=='undefined'){tileHalfM.map=bathWallM.map;tileHalfM.needsUpdate=true}}
 loadTile('t/f141.jpg',M({}),t=>{BT.vanya=t;applyBathTiles()});loadTile('t/f129.jpg',M({}),t=>{BT.turin=t;applyBathTiles()});
 [[0,ZW,W,ZB],[0,D,XT,ZW]].forEach(r=>floorRect(...r,bathFloorM,(x,z)=>[x/1.2,-z/0.6])); // banyo + tuvalet
 // wall tile panel: a0…a1 along the wall, y0…y1 high; dir says which way the face looks (+z,-z,+x,-x)
-function tilePanel(a0,a1,y0,y1,dir,at){const len=a1-a0,h=y1-y0,g=new THREE.PlaneGeometry(len,h),uv=g.attributes.uv,p=g.attributes.position;
+function tilePanel(a0,a1,y0,y1,dir,at,mt=bathWallM){const len=a1-a0,h=y1-y0,g=new THREE.PlaneGeometry(len,h),uv=g.attributes.uv,p=g.attributes.position;
  for(let i=0;i<uv.count;i++)uv.setXY(i,(p.getX(i)+len/2+a0)/1.2,(p.getY(i)+h/2+y0)/0.6);
- const m=new THREE.Mesh(g,bathWallM),c=(a0+a1)/2,y=(y0+y1)/2,o=0.004;m.receiveShadow=true;
+ const m=new THREE.Mesh(g,mt),c=(a0+a1)/2,y=(y0+y1)/2,o=0.004;m.receiveShadow=true;
  if(dir==='+z'){m.position.set(c,y,at+o)}else if(dir==='-z'){m.position.set(c,y,at-o);m.rotation.y=Math.PI}
  else if(dir==='+x'){m.position.set(at+o,y,c);m.rotation.y=Math.PI/2}else{m.position.set(at-o,y,c);m.rotation.y=-Math.PI/2}
  house.add(m)}
@@ -590,11 +625,11 @@ function tilePanel(a0,a1,y0,y1,dir,at){const len=a1-a0,h=y1-y0,g=new THREE.Plane
 {const x0=T/2,x1=W-T/2,zn=ZW+T/2,zs=ZB-T/2; // banyo
  tilePanel(x0,x1,0,WH,'+z',zn);
  tilePanel(x0,0.35,0,WH,'-z',zs);tilePanel(1.1,x1,0,WH,'-z',zs);tilePanel(0.35,1.1,2.1,WH,'-z',zs);
- tilePanel(zn,zs,0,WH,'+x',x0);tilePanel(zn,zs,0,WH,'-x',x1)}
+ tilePanel(zn,zs,0,WH,'+x',x0);tilePanel(zn,zs,0,WH,'-x',x1,bathAccM)} // east wall (toilet) = accent
 {const x0=T/2,x1=XT-T/2,zn=D+T,zs=ZW-T/2; // tuvalet
  tilePanel(x0,x1,0,WH,'+z',zn);tilePanel(x0,x1,0,WH,'-z',zs);
  tilePanel(zn,4.0,0,WH,'+x',x0);tilePanel(4.75,zs,0,WH,'+x',x0);tilePanel(4.0,4.75,2.1,WH,'+x',x0);
- tilePanel(zn,zs,0,WH,'-x',x1)}
+ tilePanel(zn,zs,0,WH,'-x',x1,bathAccM)} // east wall (toilet) = accent
 // washbasin sets on north walls (room side is +z). z0 = inner wall face, zw = wall centre line.
 const grayC=M({color:0x7b7e82,roughness:.45}),chrome=M({color:0xd5dade,metalness:.35,roughness:.2}),
  mirrorM=M({color:0xbccbd3,metalness:.1,roughness:.12}),bowlM=M({color:0xe9ecee,roughness:.2}),ledM=M({color:0xffffff,emissive:0xfff1d0,emissiveIntensity:1});
@@ -712,7 +747,7 @@ frame();
 const press=(b,on)=>b.setAttribute('aria-pressed',on);
 function setView(top){cam=top?ortho:persp;ctr.enabled=!top;press($('v3'),!top);press($('vt'),top);groups.upper.visible=!top&&$('tUp').getAttribute('aria-pressed')==='true'}
 // views: c = plan-view centre (x,z), p/t = 3D camera position and target, md = max zoom-out
-const VIEWS={house:{b:'mH',c:[(HB.x0+HB.x1)/2,(HB.z0+HB.z1)/2],p:[-6.0,11.0,-6.0],t:[-1.2,0,5.0],md:35},
+const VIEWS={house:{b:'mH',c:[(HB.x0+HB.x1)/2,(HB.z0+HB.z1)/2],p:[-2.6,6.3,3.6],t:[2.0,0,3.5],md:35},
  kitchen:{b:'mK',c:[W/2,D/2-0.5],p:[-1.4,2.85,-0.1],t:[1.9,1.0,2.0],md:16},
  bath:{b:'mB',c:[W/2,(ZW+ZB)/2],p:[-1.0,4.4,6.4],t:[1.6,0.4,6.1],md:14},
  wc:{b:'mW',c:[XT/2,(D+ZW)/2],p:[-2.3,2.9,4.5],t:[1.1,0.6,4.35],md:14}};
@@ -729,8 +764,8 @@ $('tDim').onclick=e=>{showDim=!showDim;dimG.visible=showDim;press(e.currentTarge
 $('tLab').onclick=e=>{showLab=!showLab;press(e.currentTarget,showLab)};
 $('tUp').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';press(e.currentTarget,on);groups.upper.visible=on&&cam===persp};
 function setBalc(k){Object.entries(balG).forEach(([n,g])=>g.visible=n===k);press($('bR'),k==='rail');press($('bC'),k==='cam');press($('bP'),k==='pvc');store.set('balc',k)}
-function setBathTile(k){bathTile.k=k;press($('fT'),k==='turin');press($('fV'),k==='vanya');applyBathTiles();store.set('btile',k)}
-$('fT').onclick=()=>setBathTile('turin');$('fV').onclick=()=>setBathTile('vanya');setBathTile(store.get('btile','turin'));
+function setBathTile(k){bathTile.k=k;press($('fT'),k==='turin');press($('fV'),k==='vanya');applyBathTiles();store.set('btile2',k)}
+$('fT').onclick=()=>setBathTile('turin');$('fV').onclick=()=>setBathTile('vanya');setBathTile(store.get('btile2','vanya'));
 $('bR').onclick=()=>setBalc('rail');$('bC').onclick=()=>setBalc('cam');$('bP').onclick=()=>setBalc('pvc');setBalc(store.get('balc','pvc'));
 $('tFr').onclick=e=>{const on=!groups.fridge.visible;groups.fridge.visible=on;press(e.currentTarget,on)};
 
@@ -766,12 +801,36 @@ document.addEventListener('keydown',e=>{if(tab==='col'||/INPUT|TEXTAREA/.test(e.
 ['floor','wall','col'].forEach(k=>$('tab-'+k).onclick=()=>{tab=k;['floor','wall','col'].forEach(j=>$('tab-'+j).setAttribute('aria-selected',j===k));$('pane-tiles').hidden=k==='col';$('pane-col').hidden=k!=='col';if(k!=='col'&&DATA)render()});
 
 // colour swatches
-const CABS=[['Açık gri','#c9cbcc'],['Taş gri','#a4a6a5'],['Gri','#85898c'],['Füme','#62666a'],['Antrasit','#45494d']];
-const TOPS=[['Beyaz','#ecebe8'],['Açık gri','#cfcfcd'],['Beton','#9b9b98'],['Siyah','#232425']];
+const CABS=[['Beyaz','#efefed'],['Kaşmir','#cdc5b6'],['Açık gri','#c9cbcc'],['Taş gri','#a4a6a5'],['Gri','#85898c'],['Füme','#62666a'],['Antrasit','#45494d']];
+// countertop: speckled "mermerit" (cultured granite) drawn on a canvas; base colour + two speckle tones + bright glitter
+const TOPS={gri:{n:'Gri simli',b:'#4a4c4f',s:['#2c2d30','#7d8084','#a9acb0'],g:'#e9ecef'},
+ siyah:{n:'Siyah simli',b:'#1d1e20',s:['#0e0e0f','#3d3f42','#5a5d61'],g:'#d8dce0'},
+ beyaz:{n:'Beyaz simli',b:'#e9e8e4',s:['#c9c8c3','#d9d8d4','#b3b2ad'],g:'#ffffff'},
+ krem:{n:'Krem simli',b:'#e3d8c3',s:['#c9b99c','#d6c8ad','#b3a283'],g:'#fffaf0'}};
+const topCv={};
+function topCanvas(k){if(topCv[k])return topCv[k];const T=TOPS[k],c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
+ g.fillStyle=T.b;g.fillRect(0,0,512,512);let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
+ for(let i=0;i<9000;i++){g.fillStyle=T.s[i%3];const z=0.6+rnd()*1.8;g.globalAlpha=.55+rnd()*.45;g.beginPath();g.arc(rnd()*512,rnd()*512,z,0,7);g.fill()}
+ g.fillStyle=T.g;for(let i=0;i<900;i++){g.globalAlpha=.5+rnd()*.5;g.fillRect(rnd()*512,rnd()*512,1.2,1.2)}
+ g.globalAlpha=1;return topCv[k]=c}
+function topTex(k,rx,ry){const t=new THREE.CanvasTexture(topCanvas(k));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=ANI;return t}
+function setTop(k){if(!TOPS[k])k='gri';
+ // the top faces are 0.62 x 3.6 m (east run) and 1.2 x 0.62 m (south run): repeat so a speckle keeps the same size
+ [[mat.top,1,6],[mat.topS,2,1]].forEach(([m,rx,ry])=>{m.map&&m.map.dispose();m.map=topTex(k,rx,ry);m.color.set(0xffffff);m.roughness=.18;m.needsUpdate=true});
+ store.set('top2',k);$('swTop').innerHTML=Object.entries(TOPS).map(([id,T])=>`<button aria-pressed="${id===k}" data-t="${id}"><i style="background:url(${topCanvas(id).toDataURL('image/jpeg',.8)}) center/180px"></i>${T.n}</button>`).join('')}
+$('swTop').onclick=e=>{const b=e.target.closest('button');if(b)setTop(b.dataset.t)};
 function swatches(id,arr,key,m,def){const el=$(id);let v=store.get(key,def);
  const draw=()=>{el.innerHTML=arr.map(([n,c])=>`<button aria-pressed="${c===v}" data-c="${c}"><i style="background:${c}"></i>${n}</button>`).join('');m.color.set(v)};
- el.onclick=e=>{const b=e.target.closest('button');if(!b)return;v=b.dataset.c;store.set(key,v);draw()};draw()}
-swatches('swCab',CABS,'cab',mat.cab,'#a4a6a5');swatches('swTop',TOPS,'top',mat.top,'#ecebe8');
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;v=b.dataset.c;store.set(key,v);draw()};draw();
+ return c=>{v=c;store.set(key,v);draw()}}
+const setCab=swatches('swCab',CABS,'cab',mat.cab,'#efefed');setTop(store.get('top2','gri')); // default: grey glitter mermerit
+// cabinet model: switches fronts/handles/vitrines; picking a model also sets its colours (they can still be changed below)
+function setStyle(st,colours){const S=STYLES[st]||STYLES.balon;VAR.forEach(({o,f})=>o.visible=f(st));mat.cab.roughness=S.r;mat.cab.needsUpdate=true;
+ if(colours){setCab(S.cab);setTop(S.top)}
+ $('swStyle').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st));store.set('cstyle2',st)}
+$('swStyle').innerHTML=Object.entries(STYLES).map(([k,S])=>`<button data-s="${k}"><b>${S.n}</b><span>${S.d}</span></button>`).join('');
+$('swStyle').onclick=e=>{const b=e.target.closest('button');if(b)setStyle(b.dataset.s,true)};
+{const sv=store.get('cstyle2',null);setStyle(sv&&STYLES[sv]?sv:'siyah',!sv)} // default: white gloss + black gola, with its colours on first visit
 
 fetch('tiles.json').then(r=>r.json()).then(d=>{DATA=d;
  if(!DATA.floor.some(x=>x.img===sel.floor))sel.floor=DATA.floor[0].img;
