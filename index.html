@@ -3,311 +3,713 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Anneannemin Yeni Evi</title>
+<title>Anneannemin Yeni Evi · 3D Plan & Tadilat Bütçesi</title>
 <meta name="claude:search" content="Bir mutfağın üç boyutlu, döndürülebilir tasarım krokisi: gri balon kapaklı L mutfak dolabı, siyah evye, ocak, fırın ve davlumbaz, gri bulaşık makinesi. Kullanıcı Bien Seramik'in gri yer karolarını ve beyaz/gri duvar karolarını, dolap ve tezgâh rengini ekrandan değiştirip kombinleri karşılaştırır. Mutfak planlayıcı, iç mimari maket, karo seçici gibi.">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#111,#eee);--mut:light-dark(#5a5b5f,#a8a9ad);--acc:#ff4f00;--panel:light-dark(#fff,#1e1f22);--line:light-dark(#d4d5d8,#34353a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f2f4f7,#0e1014);
+  --panel:light-dark(#ffffff,#171a21);
+  --panel-alt:light-dark(#f7f8fa,#1e222b);
+  --panel-hi:light-dark(#fff7ed,#261c15);
+  --ink:light-dark(#13161c,#f1f3f8);
+  --mut:light-dark(#5b6270,#9ba3b2);
+  --line:light-dark(#e1e5ec,#2b303c);
+  --line-strong:light-dark(#cbd2de,#3b4252);
+  --acc:#ea580c;
+  --acc-hi:light-dark(#c2410c,#fb7b38);
+  --acc-soft:light-dark(rgba(234,88,12,.11),rgba(251,123,56,.16));
+  --ok:#16a34a;
+  --shadow:light-dark(0 1px 3px rgba(15,23,42,.06),0 1px 3px rgba(0,0,0,.35));
+  --shadow-lg:light-dark(0 10px 28px rgba(15,23,42,.1),0 12px 32px rgba(0,0,0,.45));
+  --c-isc:#ea580c;
+  --c-bal:#2563eb;
+  --c-ser:#0d9488;
+  --c-vit:#7c3aed;
+  --c-nak:#d97706;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
-button{font:inherit;color:var(--ink);cursor:pointer}
-button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Geist,system-ui,-apple-system,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:var(--ink)}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.shell{max-width:1480px;margin:0 auto;padding:0 clamp(14px,2.2vw,28px)}
+
+/* ---- Top Sticky Navigation Header ---- */
+.topbar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1480px;margin:0 auto;padding:10px clamp(14px,2.2vw,28px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{width:38px;height:38px;border-radius:11px;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:19px;font-weight:700;flex:none;box-shadow:0 3px 10px rgba(234,88,12,.28)}
+.brand h1{font-size:clamp(18px,2.1vw,22px);line-height:1.15;margin:0;font-weight:700;letter-spacing:-.015em}
+.brand p{margin:1px 0 0;font-size:12.5px;color:var(--mut)}
+.topnav{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.topnav a{text-decoration:none;color:var(--mut);font-size:13.5px;font-weight:500;padding:7px 12px;border-radius:9px;border:1px solid transparent;display:inline-flex;align-items:center;gap:6px;transition:all .15s}
+.topnav a:hover{color:var(--ink);background:var(--panel-alt);border-color:var(--line)}
+.nav-pill{font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--acc-soft);color:var(--acc-hi);font-variant-numeric:tabular-nums}
+.theme-btn{min-height:36px;padding:0 11px;border-radius:9px;border:1px solid var(--line);background:var(--panel-alt);font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.theme-btn:hover{border-color:var(--line-strong)}
+
+/* ---- Section Headers ---- */
+.sec-block{margin:28px 0 44px;scroll-margin-top:76px}
+.sec-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px;margin-bottom:16px}
+.sec-title-wrap{display:grid;gap:3px}
+.sec-eyebrow{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--acc-hi);display:inline-flex;align-items:center;gap:6px}
+.sec-head h2{font-size:clamp(20px,2.4vw,26px);margin:0;font-weight:700;letter-spacing:-.015em;line-height:1.2}
+.sec-head p{margin:0;color:var(--mut);font-size:14px;max-width:78ch}
+
+/* ---- Section 1: 3D Studio Layout ---- */
+main{margin:18px 0 36px;display:grid;grid-template-columns:minmax(0,1fr) 395px;gap:14px;align-items:start;scroll-margin-top:76px}
+main.pc{grid-template-columns:minmax(0,1fr) 52px}
+@media(max-width:1040px){main,main.pc{grid-template-columns:minmax(0,1fr)}}
+
+.studio-main{display:grid;gap:12px}
+
+/* Top bar above 3D stage: Room selector + View mode */
+.studio-bar{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;box-shadow:var(--shadow)}
+.sgrp{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.slbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);padding:0 4px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--panel-alt);padding:4px;border-radius:11px;border:1px solid var(--line)}
+.tb{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-size:13.5px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:all .14s}
+.tb:hover{border-color:var(--line-strong)}
+.seg .tb{border-color:transparent;background:transparent;min-height:34px}
+.seg .tb:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.tb[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.16)}
+.seg.room-seg .tb[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tb.edit-trigger[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+/* 3D Canvas Stage */
+#stage{position:relative;height:min(68vh,660px);min-height:380px;border-radius:16px;overflow:hidden;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow)}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;transform:translate(-50%,-50%);font-size:12.5px;font-weight:500;background:rgba(17,19,24,.84);color:#fff;padding:3px 8px;border-radius:6px;white-space:nowrap;backdrop-filter:blur(4px)}
+.lb.d{background:var(--acc)}
+#wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-weight:500}
+.stage-hint{position:absolute;right:12px;bottom:10px;z-index:2;pointer-events:none;font-size:12px;color:var(--mut);background:color-mix(in srgb,var(--panel) 84%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);padding:4px 10px;border-radius:99px}
+@media(max-width:680px){.stage-hint{display:none}}
+
+/* Categorized Controls Below Stage */
+.ctrl-grid{display:grid;grid-template-columns:1.35fr 1fr 1.15fr;gap:10px}
+@media(max-width:1180px){.ctrl-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){.ctrl-grid{grid-template-columns:1fr}}
+.ctrl-card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:10px 12px;display:grid;gap:8px;align-content:start;box-shadow:var(--shadow);transition:border-color .2s,box-shadow .2s}
+.ctrl-card.ctx-hi{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));box-shadow:0 0 0 2px var(--acc-soft)}
+.ctrl-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ctrl-head strong{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.ctrl-badge{font-size:11px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--panel-alt);border:1px solid var(--line);color:var(--mut)}
+.ctrl-card.ctx-hi .ctrl-badge{background:var(--acc-soft);border-color:transparent;color:var(--acc-hi)}
+.toggle-wrap{display:flex;flex-wrap:wrap;gap:6px}
+.toggle-wrap .tb{min-height:34px;padding:0 10px;font-size:13px;background:var(--panel-alt)}
+.toggle-wrap .tb::before{content:'';width:7px;height:7px;border-radius:99px;background:var(--line-strong);transition:background .15s}
+.toggle-wrap .tb[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.toggle-wrap .tb[aria-pressed=true]::before{background:#4ade80}
+.ctrl-card .seg{width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+@media(max-width:460px){.ctrl-card .seg{grid-auto-flow:row}}
+.ctrl-card .seg .tb{font-size:12.5px;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---- Right Side Design Studio Panel ---- */
+aside{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;position:sticky;top:68px;max-height:calc(100vh - 82px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;box-shadow:var(--shadow)}
+.ptog{width:100%;min-height:42px;margin:0 0 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel-alt);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;font-size:14.5px;font-weight:700}
+.ptog:hover{border-color:var(--line-strong)}
+.ptog::after{content:'›';font-size:20px;line-height:1;color:var(--mut)}
+main.pc aside{padding:6px}
+main.pc .ptog{margin:0;min-height:240px;padding:14px 0;flex-direction:column;justify-content:center;writing-mode:vertical-rl;border:0;background:transparent}
+main.pc .ptog::after{content:'‹';writing-mode:horizontal-tb}
+main.pc #pbody{display:none}
+@media(max-width:1040px){
+  aside{position:static;max-height:none;overflow:visible}
+  main.pc .ptog{min-height:42px;writing-mode:horizontal-tb;flex-direction:row;justify-content:space-between;padding:0 12px;border:1px solid var(--line);background:var(--panel-alt)}
+  main.pc .ptog::after{content:'⌄'}
+}
+
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:14px;background:var(--panel-alt);padding:5px;border-radius:12px;border:1px solid var(--line)}
+.tabs button{min-height:38px;border-radius:8px;border:1px solid transparent;background:transparent;font-weight:600;font-size:13px;padding:0 8px;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--mut);transition:all .14s}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--panel);border-color:var(--line);color:var(--acc-hi);box-shadow:var(--shadow)}
+
+.pbox{background:var(--panel-alt);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:10px}
+.pbox-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.pbox-head h3{font-size:13px;font-weight:700;margin:0;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+
+.cur{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;align-items:center}
+.cur img{width:78px;height:78px;object-fit:cover;border-radius:9px;background:var(--line);border:1px solid var(--line)}
+.cur b{display:block;font-size:15.5px;line-height:1.25}
+.cur span{color:var(--mut);font-size:12.5px;display:block;margin:2px 0 4px}
+.cur a{font-size:12.5px;font-weight:600;color:var(--acc-hi);text-decoration:none}
+.cur a:hover{text-decoration:underline}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}
+.nav .tb{min-height:34px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}
+.chips button{min-height:30px;padding:0 11px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-size:12.5px;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cnt{font-size:12px;color:var(--mut);background:var(--panel-alt);padding:2px 8px;border-radius:99px;border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;max-height:min(42vh,380px);overflow-y:auto;padding:2px}
+.grid button{padding:0;border:2px solid transparent;border-radius:8px;background:var(--line);aspect-ratio:1;overflow:hidden;transition:transform .12s}
+.grid button:hover{transform:scale(1.03)}
+.grid button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-soft)}
+.grid img{width:100%;height:100%;object-fit:cover;display:block}
+
+.sty{display:grid;gap:6px}
+.sty button{text-align:left;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:grid;gap:2px;min-height:44px;transition:border-color .14s}
+.sty button:hover{border-color:var(--line-strong)}
+.sty button b{font-size:13.5px;font-weight:600}
+.sty button span{font-size:12px;color:var(--mut)}
+.sty button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-soft);background:var(--panel-hi)}
+
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}
+.sw button{padding:0;border:0;background:none;font-size:11.5px;font-weight:500;color:var(--mut);text-align:center}
+.sw i{display:block;height:42px;border-radius:9px;border:2px solid var(--line);margin-bottom:4px;transition:transform .12s}
+.sw button:hover i{transform:translateY(-1px)}
+.sw button[aria-pressed=true]{color:var(--ink);font-weight:600}
+.sw button[aria-pressed=true] i{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc-soft)}
+
+.note{font-size:12.5px;color:var(--mut);margin:10px 0 0;line-height:1.45}
+.acc{border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--panel-alt)}
+.acc summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;font-weight:600;font-size:13.5px}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin:0 2px 3px 0;flex:none;transition:transform .2s}
+.acc[open] summary::after{transform:rotate(-135deg);margin:3px 2px 0 0}
+.acc summary .cnt{font-weight:500;margin-left:auto}
+.acc[open]{padding-bottom:12px}
+
+/* Kitchen cabinet editor */
+.ke{border:1px solid var(--line);background:var(--panel-alt);border-radius:12px;padding:9px 10px;margin:0 0 10px}
+.ke h4{margin:0 0 6px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ke h4 span{font-weight:600;font-size:11.5px;color:var(--mut);background:var(--panel);padding:1px 7px;border-radius:99px;border:1px solid var(--line)}
+.kr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:4px;align-items:center;padding:4px 2px;border-top:1px solid var(--line);font-size:12.5px}
+.kr label{display:flex;gap:6px;align-items:center;min-height:32px;cursor:pointer}
+.kr input{width:16px;height:16px;accent-color:var(--acc)}
+.kr.off label span{color:var(--mut);text-decoration:line-through}
+.kr select,.ka select{min-height:30px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:inherit;font-size:12.5px;padding:0 4px}
+.kr button,.ka button{min-width:30px;min-height:30px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:inherit;font-size:13px}
+.kr button:disabled{opacity:.3;cursor:not-allowed}
+.ka{display:flex;gap:6px;margin-top:8px}.ka select{flex:1}
+.ka button{padding:0 10px;font-weight:600;background:var(--acc-soft);color:var(--acc-hi);border-color:transparent}
+.kr.hl{background:var(--acc-soft);border-radius:7px}
+.edbox{position:absolute;left:12px;top:12px;z-index:5;width:min(310px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line-strong);border-radius:14px;padding:12px 14px;font-size:13px;box-shadow:var(--shadow-lg)}
+.edbox label{display:grid;gap:6px;margin:8px 0 4px}.edbox output{font-weight:700;color:var(--acc-hi)}.edbox input{width:100%;accent-color:var(--acc)}
+.edbox p{margin:4px 0 10px;color:var(--mut);font-size:12px;line-height:1.45}.edbox div{display:flex;gap:6px}
+.kmsg{font-size:12px;color:#e0603a;margin:6px 0 0}
+
+/* ---- Section 2: Classified Budget & Maliyet Çizelgesi ---- */
+.irst{border:1px solid var(--acc);background:var(--acc-soft);border-radius:99px;padding:7px 14px;font-size:13px;font-weight:600;color:var(--acc-hi)}
+.irst:hover{background:var(--acc);color:#fff}
+
+/* 3 Main Totals Row (Usta İşçilik | Ek Kalemler | Genel Toplam) */
+.totals3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media(max-width:760px){.totals3{grid-template-columns:1fr}}
+.tbox{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px 18px;display:grid;gap:3px;box-shadow:var(--shadow)}
+.tbox.grand{background:var(--panel-hi);border-color:color-mix(in srgb,var(--acc) 50%,var(--line))}
+.tbox-lbl{font-size:13px;font-weight:500;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tbox-val{font-size:clamp(22px,2.4vw,28px);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tbox.grand .tbox-val{color:var(--acc-hi)}
+.tbox-sub{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:2px}
+
+/* Side-by-Side Maliyet Çizelgesi (Cost Schedule) */
+.sched-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;margin-bottom:16px}
+@media(max-width:1020px){.sched-grid{grid-template-columns:1fr}}
+.sched-col{display:grid;gap:10px;align-content:start}
+.sched-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 12px}
+.sched-head h3{font-size:18px;font-weight:700;margin:0}
+.sched-head p{margin:0;font-size:13px;color:var(--mut);width:100%}
+.sched-isc-wrap{display:grid;grid-template-columns:minmax(0,1fr) 142px;gap:12px;align-items:start}
+@media(max-width:560px){.sched-isc-wrap{grid-template-columns:1fr}}
+.note-thumb{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:7px;box-shadow:var(--shadow);cursor:zoom-in;transition:border-color .15s}
+.note-thumb:hover{border-color:var(--acc)}
+.note-thumb img{width:100%;border-radius:8px;display:block;aspect-ratio:3/4;object-fit:cover}
+.note-thumb figcaption{font-size:11.5px;font-weight:600;color:var(--mut);text-align:center;margin-top:6px;line-height:1.25}
+
+.sum-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px 16px;box-shadow:var(--shadow)}
+.sum-tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.sum-tbl td{padding:7.5px 0;border-bottom:1px solid var(--line);vertical-align:middle;font-size:14px}
+.sum-tbl td:last-child{text-align:right;white-space:nowrap;padding-left:12px;font-weight:500}
+.sum-tbl tr[data-k]{cursor:pointer;transition:background .12s}
+.sum-tbl tr[data-k]:hover td{color:var(--acc-hi)}
+.sum-tbl tr.off td{color:var(--mut)}
+.sum-tbl tr.off .ichk span,.sum-tbl tr.off td:last-child{text-decoration:line-through;opacity:.6}
+.sum-tbl tr.cat-div td{padding:10px 0 4px;border-bottom:1px solid color-mix(in srgb,var(--gcol,var(--line)) 35%,var(--line));font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.sum-tbl tr.cat-div:first-child td{padding-top:2px}
+.sum-tbl tr.cat-div .c-dot{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--gcol);margin-right:6px;vertical-align:1px}
+.sum-tbl tr.sub td{border-bottom:0;padding-top:11px;color:var(--mut);font-size:13.5px}
+.sum-tbl tr.disc td{border-bottom:1px solid var(--line);color:var(--acc-hi);font-weight:600}
+.sum-tbl tr.disc.off td{color:var(--mut);font-weight:400}
+.sum-tbl tr.tot td{border-bottom:0;font-weight:700;font-size:17px;padding-top:11px;color:var(--ink)}
+.doc-pill{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:4px 10px;font-size:12px;font-weight:600;color:var(--acc-hi);display:inline-flex;align-items:center;gap:5px;cursor:zoom-in}
+.doc-pill:hover{border-color:var(--acc);background:var(--acc-soft)}
+
+/* Cost distribution bar */
+.dist-box{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.dist-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:12.5px;font-weight:600;color:var(--mut)}
+.dist-bar{height:12px;border-radius:99px;background:var(--panel-alt);overflow:hidden;display:flex;gap:2px}
+.dist-seg{height:100%;transition:width .25s ease;min-width:0}
+.dist-leg{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px}
+.dist-item{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink)}
+.dist-dot{width:10px;height:10px;border-radius:3px;flex:none}
+.dist-item span{color:var(--mut);font-variant-numeric:tabular-nums}
+
+/* Reference Documents Strip */
+.docs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media(max-width:780px){.docs-grid{grid-template-columns:1fr}}
+.doc-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;cursor:zoom-in;box-shadow:var(--shadow);transition:border-color .15s}
+.doc-card:hover{border-color:var(--acc)}
+.doc-card img{width:64px;height:64px;object-fit:cover;border-radius:9px;border:1px solid var(--line);background:var(--panel-alt)}
+.doc-card b{display:block;font-size:14px;margin-bottom:2px}
+.doc-card span{display:block;font-size:12.5px;color:var(--mut)}
+.doc-btn{font-size:12px;font-weight:600;color:var(--acc-hi);background:var(--acc-soft);padding:6px 10px;border-radius:8px;white-space:nowrap}
+
+/* Filter & View Toolbar */
+.fbar{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:16px;display:grid;gap:10px;box-shadow:var(--shadow)}
+.frow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
+.fgrp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.flbl{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-right:4px}
+.fchip{min-height:32px;padding:0 11px;border-radius:99px;border:1px solid var(--line);background:var(--panel-alt);font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px;transition:all .14s}
+.fchip:hover{border-color:var(--line-strong)}
+.fchip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.fchip small{opacity:.75;font-size:11.5px}
+
+/* Category Group Sections */
+.bgroups{display:grid;gap:18px}
+.bgroup{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.bgroup-head{padding:14px 18px;background:var(--panel-alt);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;border-left:5px solid var(--gcol,var(--acc))}
+.bgroup-title{display:flex;align-items:center;gap:12px}
+.bgroup-ico{width:38px;height:38px;border-radius:10px;background:color-mix(in srgb,var(--gcol,var(--acc)) 14%,transparent);color:var(--gcol,var(--acc));display:grid;place-items:center;font-size:18px;flex:none}
+.bgroup-title h3{margin:0;font-size:16.5px;font-weight:700;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.bgroup-title p{margin:2px 0 0;font-size:12.5px;color:var(--mut)}
+.bgroup-meta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-left:auto}
+.bgroup-tot{text-align:right;font-variant-numeric:tabular-nums}
+.bgroup-tot span{display:block;font-size:11.5px;color:var(--mut)}
+.bgroup-tot b{font-size:18px;font-weight:700;color:var(--ink)}
+.bgroup-toggle{min-height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-size:12px;font-weight:500;color:var(--mut)}
+.bgroup-toggle:hover{color:var(--ink);border-color:var(--line-strong)}
+
+.ichk{display:inline-flex;align-items:flex-start;gap:9px;cursor:pointer;user-select:none}
+.ichk input{width:17px;height:17px;margin:2px 0 0;flex:none;accent-color:var(--acc);cursor:pointer}
+
+/* Detailed Cards inside Category Group */
+.bgroup-cards{padding:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:920px){.bgroup-cards{grid-template-columns:1fr}}
+.card{background:var(--panel-alt);border:1px solid var(--line);border-radius:13px;padding:14px 15px;display:grid;gap:10px;align-content:start;transition:opacity .15s,border-color .15s}
+.card:hover{border-color:var(--line-strong)}
+.card.off{opacity:.48}
+.card.off .ctitle span,.card.off .tl{text-decoration:line-through}
+.icard-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.ctitle{font-size:15.5px;font-weight:600;margin:0;line-height:1.3}
+.tl{font-weight:700;font-size:16.5px;white-space:nowrap;color:var(--acc-hi);font-variant-numeric:tabular-nums}
+.cmeta{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.subtag{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--gcol,var(--acc)) 13%,transparent);color:var(--gcol,var(--acc))}
+.roomtag{font-size:11.5px;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:1px 9px;color:var(--mut)}
+.card ul{margin:0;padding-left:18px;color:var(--mut);font-size:13px;display:grid;gap:3px}
+.card ul.dense{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:3px 18px}
+
+.media{display:flex;flex-wrap:wrap;gap:8px;padding-top:2px}
+.media figure{margin:0;width:88px;display:grid;gap:4px;align-content:start}
+.media img,.media video{width:88px;height:68px;object-fit:cover;border-radius:8px;display:block;background:var(--line);border:1px solid var(--line);cursor:zoom-in}
+.media video{cursor:pointer}
+.media figcaption{font-size:11px;color:var(--mut);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Compact Table Mode inside Category Group */
+.btable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.btable tr{border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s}
+.btable tr:last-child{border-bottom:0}
+.btable tr:hover{background:var(--panel-alt)}
+.btable td{padding:10px 16px;vertical-align:middle;font-size:13.5px}
+.btable td.t-rooms{white-space:nowrap}
+.btable td.t-price{text-align:right;font-weight:700;white-space:nowrap;color:var(--ink)}
+.btable tr.off td{color:var(--mut)}
+.btable tr.off .ichk span,.btable tr.off td.t-price{text-decoration:line-through;opacity:.6}
+@media(max-width:680px){.btable td.t-rooms{display:none}}
+
+/* Contractor Discount Banner inside Group 1 */
+.disc-bar{margin:0 16px 16px;padding:11px 14px;border-radius:11px;background:var(--panel-hi);border:1px dashed color-mix(in srgb,var(--acc) 45%,var(--line));display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;font-size:13.5px}
+.disc-bar.off{opacity:.6;background:var(--panel-alt)}
+.disc-nums{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-variant-numeric:tabular-nums}
+.disc-nums .d-amt{color:var(--acc-hi);font-weight:700}
+.disc-nums .d-net{font-weight:700;font-size:15.5px}
+
+.empty-msg{background:var(--panel);border:1px dashed var(--line-strong);border-radius:14px;padding:28px;text-align:center;color:var(--mut);font-size:14px}
+
+/* ---- Section 4: Current House Status (Video & Room Gallery) ---- */
+.tour-grid{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:980px){.tour-grid{grid-template-columns:1fr}}
+.video-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;box-shadow:var(--shadow)}
+.video-card video{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:11px;background:#000;display:block}
+.video-meta{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.video-meta b{font-size:15px}
+.video-meta span{font-size:12.5px;color:var(--mut);background:var(--panel-alt);padding:3px 9px;border-radius:99px;border:1px solid var(--line)}
+
+.gal-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:12px;box-shadow:var(--shadow)}
+.gal-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px}
+.gal-grid figure{margin:0;display:grid;gap:5px}
+.gal-grid img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:zoom-in;background:var(--panel-alt);transition:transform .14s}
+.gal-grid img:hover{transform:translateY(-2px)}
+.gal-grid figcaption{font-size:12px;font-weight:500;color:var(--mut)}
+
+/* Lightbox */
+#lbx{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}
+#lbx::backdrop{background:rgba(0,0,0,.86);backdrop-filter:blur(4px)}
+#lbx img{max-width:96vw;max-height:86vh;display:block;border-radius:10px;margin:0 auto}
+#lbx p{color:#fff;margin:8px 0 0;font-size:14px;text-align:center;font-weight:500}
+#lbx button{position:fixed;top:14px;right:14px;min-width:42px;min-height:42px;border-radius:99px;border:0;background:#fff;color:#111;font-size:22px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 </style>
 </head>
 <body>
-<style>
-header{margin:0;padding:18px 5px 4px}
-h1{font-size:clamp(24px,3.5vw,34px);line-height:1.1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
-header p{margin:0;color:var(--mut);max-width:80ch}
-main{margin:12px 0 32px;padding:0 5px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:10px;align-items:start}
-main.pc{grid-template-columns:minmax(0,1fr) 48px}
-@media(max-width:980px){main,main.pc{grid-template-columns:minmax(0,1fr)}}
-#stage{position:relative;height:min(74vh,720px);min-height:380px;border-radius:14px;overflow:hidden;background:var(--panel)}
-#stage canvas{display:block;width:100%;height:100%;touch-action:none}
-#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.lb{position:absolute;transform:translate(-50%,-50%);font-size:13px;font-weight:500;background:rgba(17,17,17,.82);color:#fff;padding:2px 7px;border-radius:6px;white-space:nowrap}
-.lb.d{background:var(--acc)}
-#wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut)}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.tb{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
-.tb[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-</style>
-<header>
-<h1>Anneannemin Yeni Evi</h1>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">⌂</div>
+      <div>
+        <h1>Anneannemin Yeni Evi</h1>
+        <p>3D Mimari Planlama · Malzeme Seçimi · Sınıflandırılmış Tadilat Bütçesi</p>
+      </div>
+    </div>
+    <nav class="topnav" aria-label="Sayfa bölümleri">
+      <a href="#studyo">1. 3D Tasarım Stüdyosu</a>
+      <a href="#isc">2. Bütçe & Kalemler <span class="nav-pill" id="navTotal">—</span></a>
+      <a href="#mevcut">3. Evin Bugünkü Hâli</a>
+      <button type="button" class="theme-btn" id="themeBtn" title="Açık / Koyu görünümü değiştir">◐ Tema</button>
+    </nav>
+  </div>
 </header>
-<main>
-<div>
-<div id="stage"><div id="wait">3D model yükleniyor…</div><div id="labels"></div></div>
-<div class="row">
-<button class="tb" id="mH" aria-pressed="true">Evin tamamı</button>
-<button class="tb" id="mK" aria-pressed="false">Mutfak</button>
-<button class="tb" id="mB" aria-pressed="false">Banyo</button>
-<button class="tb" id="mW" aria-pressed="false">Tuvalet</button>
-<span style="width:1px;background:var(--line);margin:0 4px"></span>
-<button class="tb" id="v3" aria-pressed="true">3D görünüm</button>
-<button class="tb" id="vt" aria-pressed="false">Üstten plan</button>
-<button class="tb" id="tDim" aria-pressed="false">Ölçüler</button>
-<button class="tb" id="tLab" aria-pressed="false">Etiketler</button>
-<button class="tb" id="tUp" aria-pressed="true">Üst dolaplar</button>
-<button class="tb" id="tFr" aria-pressed="true">Buzdolabı</button>
-<button class="tb" id="tLt" aria-pressed="true">Işıklar</button>
-<button class="tb" id="tEd" aria-pressed="false">Düzenle</button>
-<span style="width:1px;background:var(--line);margin:0 4px"></span>
-<span style="align-self:center;font-size:13px;color:var(--muted,#9aa0a6)">Mutfak balkonu:</span>
-<button class="tb" id="bR" aria-pressed="false">Korkuluk</button>
-<button class="tb" id="bC" aria-pressed="false">Cam balkon</button>
-<button class="tb" id="bP" aria-pressed="true">PVC</button>
-<span style="width:1px;background:var(--line);margin:0 4px"></span>
-<span style="align-self:center;font-size:13px;color:var(--muted,#9aa0a6)">Banyo ve tuvalet fayansı:</span>
-<button class="tb" id="fV" aria-pressed="true">Vanya · klozet duvarı Turin</button>
-<button class="tb" id="fT" aria-pressed="false">Turin · klozet duvarı Vanya</button>
-</div>
+
+<div class="shell">
+
+  <!-- ==================== BÖLÜM 1: 3D TASARIM STÜDYOSU ==================== -->
+  <main id="studyo">
+    <div class="studio-main">
+      <!-- Üst Kontrol Çubuğu: Mekân Seçimi & Kamera Bakışı -->
+      <div class="studio-bar">
+        <div class="sgrp">
+          <span class="slbl">Mekân Seçimi</span>
+          <div class="seg room-seg" role="group" aria-label="Mekân seçimi">
+            <button class="tb" id="mH" aria-pressed="true">Evin tamamı</button>
+            <button class="tb" id="mK" aria-pressed="false">Mutfak</button>
+            <button class="tb" id="mB" aria-pressed="false">Banyo</button>
+            <button class="tb" id="mW" aria-pressed="false">Tuvalet</button>
+          </div>
+        </div>
+        <div class="sgrp">
+          <span class="slbl">Bakış & Ölçü</span>
+          <div class="seg" role="group" aria-label="Görünüm açısı">
+            <button class="tb" id="v3" aria-pressed="true">3D görünüm</button>
+            <button class="tb" id="vt" aria-pressed="false">Üstten plan</button>
+          </div>
+          <button class="tb edit-trigger" id="tEd" aria-pressed="false" title="Mutfak genişliğini kaydırarak test et">Genişlik Düzenle</button>
+        </div>
+      </div>
+
+      <!-- 3D Sahne -->
+      <div id="stage">
+        <div id="wait">3D model yükleniyor…</div>
+        <div id="labels"></div>
+        <div class="stage-hint">Sürükle: Döndür · Kaydır: Yakınlaştır · Dolap kapaklarına tıkla: Aç/Kapat</div>
+      </div>
+
+      <!-- Alt Gruplandırılmış Sahne ve Mimari Seçenek Kartları -->
+      <div class="ctrl-grid">
+        <div class="ctrl-card" id="grp-layers">
+          <div class="ctrl-head">
+            <strong>Görünüm Katmanları</strong>
+            <span class="ctrl-badge">Aç / Kapat</span>
+          </div>
+          <div class="toggle-wrap">
+            <button class="tb" id="tDim" aria-pressed="false">Ölçüler</button>
+            <button class="tb" id="tLab" aria-pressed="false">Etiketler</button>
+            <button class="tb" id="tLt" aria-pressed="true">Işıklar</button>
+            <button class="tb" id="tUp" aria-pressed="true">Üst dolaplar</button>
+            <button class="tb" id="tFr" aria-pressed="true">Buzdolabı</button>
+          </div>
+        </div>
+
+        <div class="ctrl-card" id="grp-balc">
+          <div class="ctrl-head">
+            <strong>Mutfak Balkonu Kapama</strong>
+            <span class="ctrl-badge">Mutfak</span>
+          </div>
+          <div class="seg" role="group" aria-label="Mutfak balkonu tipi">
+            <button class="tb" id="bR" aria-pressed="false">Korkuluk</button>
+            <button class="tb" id="bC" aria-pressed="false">Cam balkon</button>
+            <button class="tb" id="bP" aria-pressed="true">PVC</button>
+          </div>
+        </div>
+
+        <div class="ctrl-card" id="grp-bath">
+          <div class="ctrl-head">
+            <strong>Banyo & WC Fayans Düzeni</strong>
+            <span class="ctrl-badge">Banyo · WC</span>
+          </div>
+          <div class="seg" role="group" aria-label="Banyo ve tuvalet fayans düzeni">
+            <button class="tb" id="fV" aria-pressed="true" title="Ana duvarlar QUA Vanya, klozet duvarı Bien Turin">Vanya · klozet Turin</button>
+            <button class="tb" id="fT" aria-pressed="false" title="Ana duvarlar Bien Turin, klozet duvarı QUA Vanya">Turin · klozet Vanya</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sağ Tasarım ve Malzeme Paneli -->
+    <aside aria-label="Malzeme ve dolap tasarım paneli">
+      <button type="button" class="ptog" id="ptog" aria-controls="pbody" aria-expanded="true">Malzeme & Mutfak Atölyesi</button>
+      <div id="pbody">
+        <div class="tabs" role="tablist">
+          <button role="tab" id="tab-col" aria-selected="false">Kapak & Renk</button>
+          <button role="tab" id="tab-lay" aria-selected="false">Dolap Dizilimi</button>
+          <button role="tab" id="tab-floor" aria-selected="true">Zemin Karosu</button>
+          <button role="tab" id="tab-wall" aria-selected="false">Tezgâh Arası</button>
+        </div>
+
+        <!-- Zemin / Tezgâh Arası Karo Seçici -->
+        <div id="pane-tiles">
+          <div class="pbox">
+            <div class="pbox-head"><h3>Seçili Karo</h3></div>
+            <div class="cur">
+              <img id="cImg" alt="">
+              <div>
+                <b id="cName">—</b>
+                <span id="cMeta"></span>
+                <a id="cLink" href="#" target="_blank" rel="noopener">Ürünü incele ↗</a>
+              </div>
+            </div>
+            <div class="nav">
+              <button class="tb" id="prev">← Önceki</button>
+              <button class="tb" id="next">Sonraki →</button>
+            </div>
+          </div>
+
+          <details class="acc" id="tileAcc" open>
+            <summary><span>Karo Kataloğu & Renk Filtresi</span><span class="cnt" id="cnt"></span></summary>
+            <div class="chips" id="chips"></div>
+            <div class="grid" id="grid"></div>
+            <p class="note">Görseller bienseramik.com.tr ve qua.com.tr kataloglarından alınmıştır. 3D sahnede tek karo dokusu tekrarlanır; showroomda damar dağılımı farklılık gösterebilir.</p>
+          </details>
+        </div>
+
+        <!-- Dolap Modeli, Rengi ve Tezgâh -->
+        <div id="pane-col" hidden>
+          <div class="pbox">
+            <div class="pbox-head"><h3>1. Dolap Kapak Modeli</h3></div>
+            <div class="sty" id="swStyle"></div>
+          </div>
+          <div class="pbox">
+            <div class="pbox-head"><h3>2. Dolap Kapak Rengi</h3></div>
+            <div class="sw" id="swCab"></div>
+          </div>
+          <div class="pbox" style="margin-bottom:0">
+            <div class="pbox-head"><h3>3. Mermerit Tezgâh (Simli)</h3></div>
+            <div class="sw" id="swTop"></div>
+          </div>
+        </div>
+
+        <!-- Mutfak Modül & Dolap Dizilimi Editörü -->
+        <div id="pane-lay" hidden>
+          <p class="note" style="margin:0 0 10px">Onay kutusunu kaldırınca modül pasife alınır. Güney kolunda alt ve üst modül birlikte pasife alınırsa boşluk kapanır ve buzdolabı sola kayar.</p>
+          <div id="kitEd"></div>
+          <button class="tb" id="kitReset" style="width:100%;margin-top:6px">Varsayılan dizilime dön</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== BÖLÜM 2: MALİYET ÇİZELGESİ & SINIFLANDIRILMIŞ BÜTÇE ==================== -->
+  <section id="isc" class="sec-block" aria-labelledby="isc-h">
+    <div class="sec-head">
+      <div class="sec-title-wrap">
+        <span class="sec-eyebrow">02 · Maliyet Çizelgesi & Teklifler</span>
+        <h2 id="isc-h">Usta İşçilik Teklifi ve Maliyet Çizelgesi</h2>
+        <p>Ustanın elle yazdığı nottan ve ek ürün tekliflerinden aktarıldı. Çizelgedeki veya kartlardaki onay kutularını kaldırarak toplam fiyatı anlık hesaplayabilirsiniz; görsellere tıklayınca büyür.</p>
+      </div>
+      <button type="button" class="irst" id="iscReset" hidden>Tümünü yeniden seç</button>
+    </div>
+
+    <!-- 3 Ana Toplam Özeti (Usta İşçilik | Ek Kalemler | Genel Toplam) -->
+    <div class="totals3" id="totals"></div>
+
+    <!-- Yan Yana Karşılaştırmalı Maliyet Çizelgesi -->
+    <div class="sched-grid">
+      <!-- Sol: Usta İşçilik Kalemleri + Defter Notu -->
+      <div class="sched-col">
+        <div class="sched-head">
+          <h3>Usta işçilik kalemleri</h3>
+          <p>Ustanın el yazısı defter sayfasındaki 7 ana işçilik kalemi ve anlaşma indirimi.</p>
+        </div>
+        <div class="sched-isc-wrap">
+          <div class="sum-card">
+            <table class="sum-tbl" id="iscTable"></table>
+          </div>
+          <figure class="note-thumb" data-doc="media/foto/usta-notu.webp" data-doc-cap="Ustanın işçilik fiyatlarını yazdığı el yazısı teklif notu (İndirimli toplam: 270.000 TL)">
+            <img src="media/foto/usta-notu.webp" alt="Ustanın işçilik fiyatlarını yazdığı defter sayfası" loading="lazy">
+            <figcaption>Ustanın notu<br>(büyütmek için tıkla)</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <!-- Sağ: Ek Kalemler (Alt Kategorilere Ayrılmış Tek Çizelge) -->
+      <div class="sched-col">
+        <div class="sched-head">
+          <h3>Ek kalemler (ürün ve diğer işler)</h3>
+          <button type="button" class="doc-pill" data-doc="media/baloglu_teklif.jpg" data-doc-cap="Baloğlu İnşaat Satış Teklifi No: 41583 (12.12.2026 · KDV dahil 70.343,97 TL)">📄 Baloğlu Teklif Belgesi</button>
+          <p>Ustanın notunda olmayan, ayrıca fiyatı alınan ürün, doğrama ve nakliye kalemleri.</p>
+        </div>
+        <div class="sum-card">
+          <table class="sum-tbl" id="ekTable"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Görsel Maliyet Dağılım Çubuğu -->
+    <div class="dist-box">
+      <div class="dist-head">
+        <span>Kategori Bazlı Maliyet Dağılımı</span>
+        <span id="distSummary">5 ana harcama grubunun bütçe payları</span>
+      </div>
+      <div class="dist-bar" id="distBar"></div>
+      <div class="dist-leg" id="distLeg"></div>
+    </div>
+
+    <!-- Sınıflandırılmış Detay Kartları Başlık & Filtre Çubuğu -->
+    <div class="sec-head" style="margin:26px 0 12px">
+      <div class="sec-title-wrap">
+        <h3 style="margin:0;font-size:19px;font-weight:700">Kalem Detayları, Örnek Ürünler ve Evdeki Mevcut Görseller</h3>
+        <p>Yukarıdaki maliyet çizelgesinde yer alan kalemlerin grup ve oda bazlı açıklamaları, örnek fotoğrafları ve videoları.</p>
+      </div>
+    </div>
+
+    <div class="fbar">
+      <div class="frow">
+        <div class="fgrp" id="catFilters" role="group" aria-label="Kategori filtresi"></div>
+      </div>
+      <div class="frow">
+        <div class="fgrp" id="roomFilters" role="group" aria-label="Mekân filtresi"></div>
+        <div class="fgrp" role="group" aria-label="Liste görünümü">
+          <span class="flbl">Görünüm:</span>
+          <button type="button" class="fchip" id="vmCards" aria-pressed="true">Fotoğraflı Detay Kartları</button>
+          <button type="button" class="fchip" id="vmTable" aria-pressed="false">Sade Grup Listesi</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gruplandırılmış Bütçe Kalemleri -->
+    <div class="bgroups" id="groupedBudget"></div>
+  </section>
+
+  <!-- ==================== BÖLÜM 3: EVİN BUGÜNKÜ HÂLİ (VİDEO & ODA ARŞİVİ) ==================== -->
+  <section id="mevcut" class="sec-block" aria-labelledby="mevcut-h">
+    <div class="sec-head">
+      <div class="sec-title-wrap">
+        <span class="sec-eyebrow">03 · Tadilat Öncesi Arşiv</span>
+        <h2 id="mevcut-h">Evin Bugünkü Hâli (Video Turu & Mekân Kareleri)</h2>
+        <p>Tadilat öncesinde evin mevcut durumunu gösteren tam tur videosu ve odalara göre sınıflandırılmış referans kareler.</p>
+      </div>
+    </div>
+
+    <div class="tour-grid">
+      <div class="video-card">
+        <video src="media/video/evin-tamami.mp4" controls preload="none" playsinline poster="media/frames/koridor.jpg"></video>
+        <div class="video-meta">
+          <b>Evin Tamamı · Mevcut Durum Turu</b>
+          <span>4 dk 21 sn</span>
+        </div>
+        <p class="note" style="margin:0">Giriş antresinden başlayarak mutfak, balkonlar, tuvalet, banyo, koridor, salon ve odaların tadilat öncesi tam kaydı.</p>
+      </div>
+
+      <div class="gal-card">
+        <div class="gal-head">
+          <span class="flbl" style="margin:0">Mekâna Göre Mevcut Fotoğraflar</span>
+          <div class="fgrp" id="galTabs"></div>
+        </div>
+        <div class="gal-grid" id="galGrid"></div>
+      </div>
+    </div>
+  </section>
+
 </div>
 
-<style>
-aside{background:var(--panel);border-radius:14px;padding:14px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
-/* collapsible side panel: collapsed it shrinks to a thin bar so the 3D view gets the width */
-.ptog{width:100%;min-height:44px;margin:0 0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;font-size:15px;font-weight:600}
-.ptog::after{content:'›';font-size:22px;line-height:1;color:var(--mut)}
-main.pc aside{padding:4px}
-main.pc .ptog{margin:0;min-height:220px;padding:12px 0;flex-direction:column;justify-content:center;writing-mode:vertical-rl;border:0}
-main.pc .ptog::after{content:'‹';writing-mode:horizontal-tb}
-main.pc #pbody{display:none}
-@media(max-width:980px){main.pc .ptog{min-height:44px;writing-mode:horizontal-tb;flex-direction:row;justify-content:space-between;padding:0 12px}main.pc .ptog::after{content:'⌄'}}
-@media(max-width:980px){aside{position:static;max-height:none;overflow:visible}}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:12px}
-.tabs button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:500;font-size:13px;padding:0 4px}
-.tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
-.cur{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center}
-.cur img{width:84px;height:84px;object-fit:cover;border-radius:8px;background:var(--line)}
-.cur b{display:block;font-size:17px;line-height:1.2}
-.cur span{color:var(--mut);font-size:14px;display:block}
-.cur a{font-size:14px;color:var(--acc)}
-.nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
-.chips button{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:transparent;font-size:14px}
-.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.cnt{font-size:13px;color:var(--mut)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;max-height:min(46vh,430px);overflow-y:auto;padding:2px}
-.grid button{padding:0;border:2px solid transparent;border-radius:8px;background:var(--line);aspect-ratio:1;overflow:hidden}
-.grid button[aria-pressed=true]{border-color:var(--acc)}
-.grid img{width:100%;height:100%;object-fit:cover;display:block}
-.sty{display:grid;gap:6px;margin:6px 0 16px}
-.sty button{text-align:left;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;display:grid;gap:2px;min-height:44px}
-.sty button b{font-size:14px;font-weight:600}
-.sty button span{font-size:12px;color:var(--mut)}
-.sty button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
-.sw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
-.sw button{width:64px;padding:0;border:0;background:none;font-size:12px;color:var(--mut);text-align:center}
-.sw i{display:block;height:48px;border-radius:10px;border:2px solid var(--line);margin-bottom:4px}
-.sw button[aria-pressed=true] i{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
-h3{font-size:15px;margin:4px 0}
-.note{font-size:13px;color:var(--mut);margin:10px 0 0}
-/* tile list accordion, closed by default */
-.acc{border:1px solid var(--line);border-radius:12px;padding:0 12px}
-.acc summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;font-weight:600;font-size:15px}
-.acc summary::-webkit-details-marker{display:none}
-.acc summary::after{content:'';width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);margin:0 2px 4px 0;flex:none;transition:transform .2s}
-.acc[open] summary::after{transform:rotate(-135deg);margin:4px 2px 0 0}
-.acc summary .cnt{font-weight:400;margin-left:auto}
-.acc[open]{padding-bottom:12px}
-/* kitchen cabinet editor */
-.ke{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 10px}
-.ke h4{margin:2px 0 6px;font-size:14px;display:flex;justify-content:space-between;gap:8px}
-.ke h4 span{font-weight:400;font-size:12px;color:var(--mut)}
-.kr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:4px;align-items:center;padding:3px 0;border-top:1px solid var(--line);font-size:13px}
-.kr label{display:flex;gap:6px;align-items:center;min-height:36px;cursor:pointer}
-.kr input{width:18px;height:18px;accent-color:var(--acc)}
-.kr.off label span{color:var(--mut);text-decoration:line-through}
-.kr select,.ka select{min-height:34px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;font-size:13px}
-.kr button,.ka button{min-width:34px;min-height:34px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;font-size:14px}
-.kr button:disabled{opacity:.3}
-.ka{display:flex;gap:6px;margin-top:6px}.ka select{flex:1}
-.kr.hl{background:color-mix(in srgb,var(--acc) 16%,transparent);border-radius:8px}
-.edbox{position:absolute;left:10px;top:10px;z-index:3;width:min(300px,calc(100% - 20px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
-.edbox label{display:grid;gap:6px;margin:8px 0 4px}.edbox output{font-weight:700;color:var(--acc)}.edbox input{width:100%;accent-color:var(--acc)}
-.edbox p{margin:4px 0 8px;color:var(--mut);font-size:12px}.edbox div{display:flex;gap:6px}
-.kmsg{font-size:12px;color:#e0603a;min-height:0;margin:4px 0 0}
-</style>
-<aside>
-<button type="button" class="ptog" id="ptog" aria-controls="pbody" aria-expanded="true">Karo ve renk paneli</button>
-<div id="pbody">
-<div class="tabs" role="tablist">
-<button role="tab" id="tab-floor" aria-selected="true">Zemin</button>
-<button role="tab" id="tab-wall" aria-selected="false">Tezgâh arası</button>
-<button role="tab" id="tab-col" aria-selected="false">Renkler</button>
-<button role="tab" id="tab-lay" aria-selected="false">Dolaplar</button>
-</div>
-<div id="pane-tiles">
-<div class="cur"><img id="cImg" alt=""><div><b id="cName">—</b><span id="cMeta"></span><a id="cLink" href="#" target="_blank" rel="noopener">Bien'de ürüne bak</a></div></div>
-<div class="nav"><button class="tb" id="prev">← Önceki</button><button class="tb" id="next">Sonraki →</button></div>
-<details class="acc" id="tileAcc"><summary><span>Tüm karo seçenekleri</span><span class="cnt" id="cnt"></span></summary>
-<div class="chips" id="chips"></div>
-<div class="grid" id="grid"></div>
-<p class="note">Görseller ve bilgiler bienseramik.com.tr ve qua.com.tr'den alındı. Ekrandaki doku tek bir karonun tekrarıdır; gerçek renk ve damar dağılımı showroomda farklı görünebilir.</p>
-</details>
-</div>
-<div id="pane-col" hidden>
-<h3>Dolap modeli (ustanın örnekleri)</h3><div class="sty" id="swStyle"></div>
-<h3>Dolap rengi</h3><div class="sw" id="swCab"></div>
-<h3>Tezgâh (mermerit, simli)</h3><div class="sw" id="swTop"></div>
-</div>
-<div id="pane-lay" hidden>
-<p class="note" style="margin:0 0 10px">Kutucuğu kaldırınca dolap pasife alınır (yeri boş kalır). Güney kolunda aynı sıradaki alt ve üst dolap birlikte pasife alınırsa o sıra kapanır, buzdolabı dolaplara doğru kayar. × dolabı tamamen çıkarır.</p>
-<div id="kitEd"></div>
-<button class="tb" id="kitReset" style="width:100%;margin-top:8px">Varsayılan dizilime dön</button>
-</div>
-</div>
-</aside>
-<script>
-(()=>{const m=document.querySelector('main'),b=document.getElementById('ptog');
- const set=open=>{m.classList.toggle('pc',!open);b.setAttribute('aria-expanded',open);b.title=open?'Paneli gizle':'Paneli aç';try{localStorage.setItem('mk_panel2',open?'1':'0')}catch(e){}};
- let v=null;try{v=localStorage.getItem('mk_panel2')}catch(e){}
- set(v!=='0'); // open by default (on the Renkler tab); the user can fold it away
- b.onclick=()=>set(m.classList.contains('pc'))})();
-</script>
-</main>
-
-<style>
-#notes{margin:0 0 40px;padding:0 5px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 32px}
-#notes h2{font-size:18px;margin:0 0 4px}
-#notes ul{margin:0;padding-left:18px}
-</style>
-<section id="notes">
-<div><h2>Yapılan değişiklikler</h2><ul>
-<li>Giriş kapısı batı duvarına, eski peteğin yerine alındı; o petek kaldırıldı</li>
-<li>Kombi balkona, mutfak dış duvarına (kolon ile balkon ucu arasına) taşındı</li>
-<li>Dolap sağ duvar boyunca uzatılıp güney duvarında kapıya kadar L olarak döndürüldü</li>
-<li>Buzdolabı güney kolunun ucunda; giriş önünde ≈50 cm boşluk kaldı, sol duvar tamamen boş</li>
-</ul></div>
-<div><h2>Dolap dizilimi</h2><ul>
-<li id="nE">Sağ kol (≈3,60 m): şişelik 30 · siyah evye 80 · bulaşık makinesi 60 · çekmece 70 · ocak + fırın 60 (davlumbaz üstünde)</li>
-<li id="nS">Güney kolu: kör köşe 60 · kapak 60 · kapak 60 · buzdolabı ≈66 (üstünde kısa dolap) · ≈50 boşluk</li>
-<li>Ölçüler videodan tahmindir; sipariş öncesi metreyle kontrol edilmeli</li>
-</ul></div>
-</section>
-
-<style>
-#isc{margin:0 0 48px;padding:0 5px}
-#isc>h2{font-size:clamp(22px,3vw,28px);margin:0 0 4px}
-#isc>p{margin:0 0 14px;color:var(--mut);max-width:90ch}
-.ihead{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;align-items:start;margin-bottom:14px}
-@media(max-width:520px){.ihead{grid-template-columns:minmax(0,1fr)}}
-/* contractor items and extra items side by side, stacked on narrow screens */
-.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
-@media(max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}}
-.col{display:grid;gap:0;align-content:start;min-width:0}
-.col .cards{grid-template-columns:minmax(0,1fr)}
-.colh{font-size:19px;margin:0 0 10px}
-.colp{margin:-4px 0 10px;color:var(--mut);font-size:14px}
-.totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
-@media(max-width:640px){.totals{grid-template-columns:minmax(0,1fr)}}
-.totals div{background:var(--panel);border-radius:14px;padding:12px 16px}
-.totals span{display:block;font-size:13px;color:var(--mut)}
-.totals b{font-size:22px;font-variant-numeric:tabular-nums}
-.totals .g b{color:var(--acc)}
-.ihead img{width:100%;border-radius:10px;cursor:zoom-in;display:block}
-.sum{background:var(--panel);border-radius:14px;padding:14px 16px}
-.sum table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.sum td{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top}
-.sum td:last-child{text-align:right;white-space:nowrap;padding-left:12px}
-.sum tr.tot td{border-bottom:0;font-weight:600;font-size:17px;padding-top:10px}
-.sum tr.sub td{border-bottom:0;padding-top:10px;color:var(--mut)}
-.sum tr.disc td{color:var(--acc)}
-.sum .warn{margin:10px 0 0;font-size:14px;color:var(--mut)}
-.sum .warn b{color:var(--acc)}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px}
-.card{background:var(--panel);border-radius:14px;padding:14px 16px;display:grid;gap:10px;align-content:start}
-.card header{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:0;margin:0;max-width:none}
-.card h3{font-size:17px;margin:0;line-height:1.25}
-.card .tl{font-weight:600;font-size:18px;white-space:nowrap;color:var(--acc);font-variant-numeric:tabular-nums}
-.card ul{margin:0;padding-left:18px;color:var(--mut);font-size:14px}
-.card .rooms{display:flex;flex-wrap:wrap;gap:6px}
-.card .rooms span{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 9px}
-.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
-.media figure{margin:0}
-.media img,.media video{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block;background:var(--line);cursor:zoom-in}
-.media video{cursor:pointer}
-.media figcaption{font-size:11px;color:var(--mut);line-height:1.3;margin-top:3px}
-#lbx{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}
-#lbx::backdrop{background:rgba(0,0,0,.85)}
-#lbx img{max-width:96vw;max-height:88vh;display:block;border-radius:8px}
-#lbx p{color:#fff;margin:6px 0 0;font-size:14px;text-align:center}
-#lbx button{position:fixed;top:12px;right:12px;min-width:44px;min-height:44px;border-radius:99px;border:0;background:#fff;color:#111;font-size:20px}
-</style>
-<section id="isc" aria-labelledby="isc-h">
-<h2 id="isc-h">Usta işçilik teklifi</h2>
-<p>Ustanın elle yazdığı nottan aktarıldı. Her kalemin yanında ilgili yerin bugünkü hâli (ev videosundan kareler) ve seçilen ürünlerin örnek görselleri var. Görsellere tıklayınca büyür.</p>
-<div class="totals" id="totals"></div>
-<div class="cols">
-<div class="col">
-<h3 class="colh">Usta işçilik kalemleri</h3>
-<div class="ihead">
-<div class="sum"><table id="iscTable"></table></div>
-<figure style="margin:0"><img src="media/foto/usta-notu.webp" alt="Ustanın işçilik fiyatlarını yazdığı defter sayfası" data-cap="Ustanın notu (asıl kaynak)" loading="lazy"></figure>
-</div>
-<div class="cards" id="iscCards"></div>
-</div>
-<div class="col">
-<h3 class="colh">Ek kalemler (ürün ve diğer işler)</h3>
-<p class="colp">Ustanın notunda olmayan, ayrıca fiyatı alınan kalemler.</p>
-<div class="sum" style="margin-bottom:14px"><table id="ekTable"></table></div>
-<div class="cards" id="ekCards"></div>
-</div>
-</div>
-<h2 style="font-size:20px;margin:22px 0 8px">Evin bugünkü hâli (video)</h2>
-<div class="media" style="grid-template-columns:repeat(auto-fill,minmax(160px,220px))">
-<figure><video src="media/video/evin-tamami.mp4" controls preload="none" playsinline poster="media/frames/koridor.jpg"></video><figcaption>Evin tamamı · 4 dk 21 sn</figcaption></figure>
-</div>
-</section>
 <dialog id="lbx"><button type="button" aria-label="Kapat">×</button><img alt=""><p></p></dialog>
+
 <script>
+/* ---- Theme Switcher & Side Panel Toggle & Room Context Highlight ---- */
+(()=>{
+  const root=document.documentElement,tBtn=document.getElementById('themeBtn');
+  const getSys=()=>matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+  let cur=null;try{cur=localStorage.getItem('mk_theme')}catch(e){}
+  const apply=t=>{
+    if(t==='light'||t==='dark')root.setAttribute('data-theme',t);
+    else root.removeAttribute('data-theme');
+    const eff=t||getSys();
+    tBtn.textContent=eff==='dark'?'☀ Açık Tema':'☾ Koyu Tema';
+  };
+  apply(cur);
+  tBtn.onclick=()=>{
+    const eff=root.getAttribute('data-theme')||getSys();
+    cur=eff==='dark'?'light':'dark';
+    try{localStorage.setItem('mk_theme',cur)}catch(e){}
+    apply(cur);
+  };
+
+  const m=document.querySelector('main'),b=document.getElementById('ptog');
+  const set=open=>{m.classList.toggle('pc',!open);b.setAttribute('aria-expanded',open);b.title=open?'Paneli gizle':'Paneli aç';try{localStorage.setItem('mk_panel2',open?'1':'0')}catch(e){}};
+  let v=null;try{v=localStorage.getItem('mk_panel2')}catch(e){}
+  set(v!=='0');
+  b.onclick=()=>set(m.classList.contains('pc'));
+
+  // Highlight contextual control card below 3D stage based on selected room
+  const gBalc=document.getElementById('grp-balc'),gBath=document.getElementById('grp-bath');
+  const syncCtx=rm=>{
+    gBalc.classList.toggle('ctx-hi',rm==='mK');
+    gBath.classList.toggle('ctx-hi',rm==='mB'||rm==='mW');
+  };
+  ['mH','mK','mB','mW'].forEach(id=>document.getElementById(id).addEventListener('click',()=>syncCtx(id)));
+})();
+
+/* ---- Classified Budget Calculator & Before-Photos Gallery ---- */
 (()=>{
 const F=n=>'media/frames/'+n+'.jpg',P=n=>'media/foto/'+n,V=n=>'media/video/'+n;
 const items=[
- {t:'Mutfak dolabı + mermer tezgâh',tl:115000,rooms:['Mutfak'],
+ {t:'Mutfak dolabı + mermer tezgâh',tl:115000,sub:'Mutfak İmalatı',rooms:['Mutfak'],
   d:['Dolap gövde ve kapaklarının yapımı ve montajı','Mermer tezgâh (notta: “Haygulos mermer”, kelime tam okunamadı)','Örnekler: ustanın daha önce yaptığı mutfaklar (foto + video)'],
   m:[[P('mutfak-ornek-1.webp'),'Usta örneği'],[P('mutfak-ornek-2.webp'),'Usta örneği'],[V('mutfak-ornek-1.mp4'),'Örnek video 1','v'],[V('mutfak-ornek-2.mp4'),'Örnek video 2','v'],[F('mutfak1'),'Bugün: eski dolap'],[F('mutfak2'),'Bugün: eski tezgâh']]},
- {t:'Sıcak ve soğuk su tesisatının yenilenmesi',tl:40000,rooms:['Banyo','Tuvalet','Mutfak'],
+ {t:'Sıcak ve soğuk su tesisatının yenilenmesi',tl:40000,sub:'Altyapı & Tesisat',rooms:['Banyo','Tuvalet','Mutfak'],
   d:['Banyo, tuvalet ve mutfakta soğuk + sıcak su hatlarının baştan yapılması'],
   m:[[F('wc1'),'Bugün: tuvalet boruları'],[F('banyo2'),'Bugün: banyo'],[F('mutfak3'),'Bugün: mutfak musluğu'],[F('kombi'),'Kombi']]},
- {t:'Fayans işçiliği',tl:70000,rooms:['Banyo','Tuvalet','Mutfak','Koridor'],
+ {t:'Fayans işçiliği',tl:70000,sub:'Kaplama İşçiliği',rooms:['Banyo','Tuvalet','Mutfak','Koridor'],
   d:['Banyo, tuvalet, mutfak ve koridorda fayans döşeme işçiliği','Seçilen karolar: zemin QUA Vanya 60x120, duvar Bien Turin Gri 60x120'],
   m:[['t/f141.jpg','Zemin: QUA Vanya'],['t/f129.jpg','Duvar: Bien Turin Gri'],[F('koridor'),'Bugün: koridor'],[F('banyo1'),'Bugün: banyo'],[F('mutfak2'),'Bugün: mutfak']]},
- {t:'Klozet, musluk, batarya ve duşakabin montajı',tl:15000,rooms:['Banyo','Tuvalet'],
+ {t:'Klozet, musluk, batarya ve duşakabin montajı',tl:15000,sub:'Vitrifiye Montajı',rooms:['Banyo','Tuvalet'],
   d:['Klozet, lavabo musluğu, batarya ve duşakabinin takılması','Teklifteki ürünler: Bien Leo asma klozet, Orka Side 85 banyo takımı, Orka Conza 45 lavabo dolabı'],
   m:[[P('banyo-dolabi-orka.jpg'),'Banyo dolabı (Orka)'],[P('banyo-dolabi-purus.jpg'),'Purus örneği'],[P('lavabo-dolaplari.jpg'),'Küçük lavabo dolapları'],[P('lavabo-conza-45.jpg'),'Orka Conza 45'],[F('banyo3'),'Bugün: banyo klozeti']]},
- {t:'Boya işçiliği',tl:15000,rooms:['Tüm ev'],
+ {t:'Boya işçiliği',tl:15000,sub:'Boya & Tavan',rooms:['Tüm ev'],
   d:['Duvar ve tavan boyası işçiliği'],
   m:[[F('salon'),'Bugün: salon'],[F('oda'),'Bugün: oda'],[F('koridor2'),'Bugün: koridor']]},
- {t:'Banyo ve tuvalet tavanı: kartonpiyer + köpük kaplama',tl:10000,rooms:['Banyo','Tuvalet'],
+ {t:'Banyo ve tuvalet tavanı: kartonpiyer + köpük kaplama',tl:10000,sub:'Boya & Tavan',rooms:['Banyo','Tuvalet'],
   d:['Tavan kenarına kartonpiyer','Tavana köpük kaplama'],
   m:[[F('banyo1'),'Bugün: banyo'],[F('wc2'),'Bugün: tuvalet']]},
- {t:'Tuvalet: fayans, su tesisatı ve 2 klozet montajı',tl:30000,rooms:['Tuvalet','Banyo'],
+ {t:'Tuvalet: fayans, su tesisatı ve 2 klozet montajı',tl:30000,sub:'Tuvalet Yenileme',rooms:['Tuvalet','Banyo'],
   d:['Tuvaletin fayansı','Tuvaletin su tesisatı','2 klozetin montajı (alaturka yerine asma klozet)'],
   m:[[F('wc3'),'Bugün: alaturka'],[F('wc2'),'Bugün: lavabo'],[P('lavabo-conza-45.jpg'),'Orka Conza 45']]}
 ];
-const fmt=n=>n==null?'Fiyat bekleniyor':n.toLocaleString('tr-TR',{maximumFractionDigits:2})+' TL';
-// extra items priced separately (not on the contractor's note); tl:null = price not known yet
+
 const extra=[
- {t:'Kombinin mutfak balkonuna taşınması',tl:25000,rooms:['Mutfak balkonu'],
+ {t:'Kombinin mutfak balkonuna taşınması',tl:25000,cat:'bal',sub:'Mekanik & Tesisat',rooms:['Mutfak balkonu'],
   d:['Kombinin mutfaktan balkona, mutfağın dış duvarına taşınması'],
   m:[[F('kombi'),'Bugün: kombi mutfakta'],[F('mutfak-balkon'),'Mutfak balkonu']]},
- {t:'Banyo dolabı seti',tl:9600,rooms:['Banyo'],
+ {t:'Banyo dolabı seti',tl:9600,cat:'vit',sub:'Banyo Mobilyası',rooms:['Banyo'],
   d:['Orka Purus: antrasit dolap, beyaz lavabo, ışıklı ayna dolabı'],
   m:[[P('banyo-dolabi-purus.jpg'),'Orka Purus']]},
- {t:'Tuvalet dolabı seti',tl:6250,rooms:['Tuvalet'],
+ {t:'Tuvalet dolabı seti',tl:6250,cat:'vit',sub:'WC Mobilyası',rooms:['Tuvalet'],
   d:['Orka Conza 45: dar dolap, beyaz lavabo, raflı ayna'],
   m:[[P('lavabo-conza-45.jpg'),'Orka Conza 45']]},
- {t:'Banyo havlupanı',tl:800,rooms:['Banyo'],
+ {t:'Banyo havlupanı',tl:800,cat:'vit',sub:'Isıtma Ekipmanı',rooms:['Banyo'],
   d:['Beyaz havlupan, eski kaloriferin yerine'],m:[]},
- {t:'Banyo klozeti (gömme rezervuarlı)',tl:11000,rooms:['Banyo'],
+ {t:'Banyo klozeti (gömme rezervuarlı)',tl:11000,cat:'vit',sub:'Vitrifiye Ürünü',rooms:['Banyo'],
   d:['Asma klozet + gömme rezervuar ve basma paneli'],m:[[F('banyo3'),'Bugün: banyo klozeti']]},
- {t:'Tuvalet klozeti (gömme rezervuarlı)',tl:11000,rooms:['Tuvalet'],
+ {t:'Tuvalet klozeti (gömme rezervuarlı)',tl:11000,cat:'vit',sub:'Vitrifiye Ürünü',rooms:['Tuvalet'],
   d:['Asma klozet + gömme rezervuar ve basma paneli (alaturkanın yerine)'],m:[[F('wc3'),'Bugün: alaturka']]},
- {t:'Bien / Baloğlu malzeme teklifi (seramik + yapı kimyasalları)',tl:70343.97,rooms:['Banyo','Tuvalet','Mutfak','Koridor'],
+ {t:'Bien / Baloğlu malzeme teklifi (seramik + yapı kimyasalları)',tl:70343.97,cat:'ser',sub:'Seramik & Yapı Kimyasalı',rooms:['Banyo','Tuvalet','Mutfak','Koridor'],
   d:['Baloğlu İnşaat satış teklifi no 41583, 12.12.2026 · fiyatlar KDV dahil',
    'QUA Vanya 60x120 zemin seramiği · 66,96 m² · 42.744,05 TL',
    'Bien Turin Gri 60x120 duvar seramiği · 15,12 m² · 10.059,04 TL',
@@ -317,34 +719,323 @@ const extra=[
    'Sika Ceram Primer 303 astar · 1 adet · 648,00 TL',
    'Derz artısı 1 mm seviye klipsli · 2 torba · 475,20 TL',
    'Derz sabitleme takozu · 2 adet · 475,20 TL'],
-  m:[['t/f141.jpg','Zemin: QUA Vanya'],['t/f129.jpg','Duvar: Bien Turin Gri']]},
- {t:'Cam balkon + PVC',tl:70000,rooms:['Salon balkonu','Mutfak balkonu'],
+  m:[['t/f141.jpg','Zemin: QUA Vanya'],['t/f129.jpg','Duvar: Bien Turin Gri'],['media/baloglu_teklif.jpg','Teklif belgesi (büyütmek için tıklayın)']]},
+ {t:'Cam balkon + PVC',tl:70000,cat:'bal',sub:'Balkon Doğrama',rooms:['Salon balkonu','Mutfak balkonu'],
   d:['Salon balkonuna gri çerçeveli cam balkon','Mutfak balkonuna PVC doğrama (alt duvar + camlar)'],
   m:[[F('salon-balkon'),'Bugün: salon balkonu'],[F('mutfak-balkon'),'Bugün: mutfak balkonu']]},
- {t:'Ev taşıma ücreti',tl:25000,rooms:['Tüm ev'],
+ {t:'Ev taşıma ücreti',tl:25000,cat:'nak',sub:'Evden Eve Nakliye',rooms:['Tüm ev'],
   d:['Nakliye / taşınma'],m:[]},
- {t:'Fayans nakliyesi',tl:1800,rooms:['Banyo','Tuvalet','Mutfak','Koridor'],
+ {t:'Fayans nakliyesi',tl:1800,cat:'nak',sub:'Malzeme Lojistiği',rooms:['Banyo','Tuvalet','Mutfak','Koridor'],
   d:['Fayansların eve getirilmesi'],m:[['t/f141.jpg','Zemin: QUA Vanya'],['t/f129.jpg','Duvar: Bien Turin Gri']]},
- {t:'Hamal ücreti',tl:3000,rooms:['Tüm ev'],
+ {t:'Hamal ücreti',tl:3000,cat:'nak',sub:'Kata Çıkarma',rooms:['Tüm ev'],
   d:['Malzemelerin taşınması / kata çıkarılması'],m:[]}
 ];
-const sum=items.reduce((a,b)=>a+b.tl,0),NET=270000; // agreed discounted total from the contractor
-document.getElementById('iscTable').innerHTML=items.map(i=>`<tr><td>${i.t}</td><td>${fmt(i.tl)}</td></tr>`).join('')+`<tr class="sub"><td>Kalemlerin toplamı</td><td><s>${fmt(sum)}</s></td></tr><tr class="disc"><td>Usta indirimi</td><td>−${fmt(sum-NET)}</td></tr><tr class="tot"><td>İndirimli toplam</td><td>${fmt(NET)}</td></tr>`;
-document.getElementById('iscCards').innerHTML=items.map(i=>`<article class="card"><header><h3>${i.t}</h3><span class="tl">${fmt(i.tl)}</span></header>
-<div class="rooms">${i.rooms.map(r=>`<span>${r}</span>`).join('')}</div><ul>${i.d.map(x=>`<li>${x}</li>`).join('')}</ul>
-<div class="media">${i.m.map(([s,c,k])=>`<figure>${k==='v'?`<video src="${s}" controls preload="metadata" playsinline></video>`:`<img src="${s}" alt="${c}" data-cap="${c}" loading="lazy">`}<figcaption>${c}</figcaption></figure>`).join('')}</div></article>`).join('');
-const ekSum=extra.reduce((a,b)=>a+(b.tl||0),0);
-document.getElementById('ekTable').innerHTML=extra.map(i=>`<tr><td>${i.t}</td><td>${fmt(i.tl)}</td></tr>`).join('')+
- `<tr class="tot"><td>Ek kalemler toplamı</td><td>${fmt(ekSum)}</td></tr>`;
-document.getElementById('totals').innerHTML=`<div><span>Usta işçilik (indirimli)</span><b>${fmt(NET)}</b></div><div><span>Ek kalemler</span><b>${fmt(ekSum)}</b></div><div class="g"><span>Genel toplam</span><b>${fmt(NET+ekSum)}</b></div>`;
-document.getElementById('ekCards').innerHTML=extra.map(i=>`<article class="card"><header><h3>${i.t}</h3><span class="tl">${fmt(i.tl)}</span></header>
-<div class="rooms">${i.rooms.map(r=>`<span>${r}</span>`).join('')}</div><ul>${i.d.map(x=>`<li>${x}</li>`).join('')}</ul>
-${i.m.length?`<div class="media">${i.m.map(([s,c])=>`<figure><img src="${s}" alt="${c}" data-cap="${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('')}</div>`:''}</article>`).join('');
+
+const GROUPS=[
+  {id:'isc',ico:'🛠️',col:'var(--c-isc)',n:'1. Usta İşçilik Paketi (Ana Teklif)',d:'Ustanın el yazısı notundaki mutfak imalatı, tesisat, fayans, boya ve montaj işçilikleri',
+   entries:items.map((x,i)=>({k:'i'+i,item:x}))},
+  {id:'bal',ico:'🪟',col:'var(--c-bal)',n:'2. Balkon Kapama & Kombi Taşıma',d:'Salon cam balkon, mutfak PVC doğrama ve kombinin balkona alınması',
+   entries:extra.map((x,i)=>({k:'e'+i,item:x})).filter(o=>o.item.cat==='bal').sort((a,b)=>b.item.tl-a.item.tl)},
+  {id:'ser',ico:'🧱',col:'var(--c-ser)',n:'3. Seramik & Yapı Kimyasalları',d:'Baloğlu İnşaat teklifi kapsamındaki yer/duvar karoları, yapıştırıcı, derz ve izolasyon malzemeleri',
+   entries:extra.map((x,i)=>({k:'e'+i,item:x})).filter(o=>o.item.cat==='ser')},
+  {id:'vit',ico:'🚿',col:'var(--c-vit)',n:'4. Banyo & WC Vitrifiye / Mobilya Ürünleri',d:'Ayrıca satın alınan Orka dolap setleri, gömme rezervuarlı asma klozetler ve havlupan',
+   entries:extra.map((x,i)=>({k:'e'+i,item:x})).filter(o=>o.item.cat==='vit').sort((a,b)=>b.item.tl-a.item.tl)},
+  {id:'nak',ico:'🚚',col:'var(--c-nak)',n:'5. Nakliye & Taşıma Lojistiği',d:'Ev eşyası taşıma, seramik nakliyesi ve malzemelerin kata çıkarılması',
+   entries:extra.map((x,i)=>({k:'e'+i,item:x})).filter(o=>o.item.cat==='nak').sort((a,b)=>b.item.tl-a.item.tl)}
+];
+
+const ROOM_FILTERS=[
+  {id:'all',n:'Tüm Mekânlar',match:()=>true},
+  {id:'Mutfak',n:'Mutfak',match:r=>r.includes('Mutfak')},
+  {id:'Banyo',n:'Banyo',match:r=>r.includes('Banyo')},
+  {id:'Tuvalet',n:'Tuvalet',match:r=>r.includes('Tuvalet')},
+  {id:'Balkon',n:'Balkonlar',match:r=>r.includes('Mutfak balkonu')||r.includes('Salon balkonu')},
+  {id:'Genel',n:'Koridor & Tüm Ev',match:r=>r.includes('Koridor')||r.includes('Tüm ev')}
+];
+
+const fmt=n=>n==null?'Fiyat bekleniyor':n.toLocaleString('tr-TR',{maximumFractionDigits:2})+' TL';
+const rnd=n=>Math.round(n*100)/100;
+const sum=rnd(items.reduce((a,b)=>a+b.tl,0)),NET=270000,DISC=rnd(sum-NET);
+const SKEY='mk_ischk1',keyOf=k=>k==='disc'?'disc':k[0]==='i'?'i:'+items[+k.slice(1)].t:'e:'+extra[+k.slice(1)].t;
+let off=new Set();try{const sv=JSON.parse(localStorage.getItem(SKEY)||'[]');if(Array.isArray(sv))off=new Set(sv)}catch(e){}
+const isOn=k=>!off.has(keyOf(k)),save=()=>{try{localStorage.setItem(SKEY,JSON.stringify([...off]))}catch(e){}};
+
+let curCat='all',curRoom='all',viewMode='cards';
+const iscEl=document.getElementById('isc'),rstBtn=document.getElementById('iscReset'),wrap=document.getElementById('groupedBudget');
+
+function renderFilters(){
+  const totalCount=items.length+extra.length;
+  document.getElementById('catFilters').innerHTML=`<span class="flbl">Kategori:</span>`+
+    [{id:'all',n:'Tüm Gruplar',c:totalCount},...GROUPS.map(g=>({id:g.id,n:g.ico+' '+g.n.replace(/^\d+\.\s*/,'').split(' (')[0],c:g.entries.length}))]
+    .map(f=>`<button type="button" class="fchip" data-cat="${f.id}" aria-pressed="${curCat===f.id}">${f.n} <small>(${f.c})</small></button>`).join('');
+
+  document.getElementById('roomFilters').innerHTML=`<span class="flbl">Mekân:</span>`+
+    ROOM_FILTERS.map(r=>`<button type="button" class="fchip" data-room="${r.id}" aria-pressed="${curRoom===r.id}">${r.n}</button>`).join('');
+
+  document.getElementById('vmCards').setAttribute('aria-pressed',viewMode==='cards');
+  document.getElementById('vmTable').setAttribute('aria-pressed',viewMode==='table');
+}
+
+function groupNetTotal(g){
+  const raw=rnd(g.entries.reduce((s,e)=>s+(isOn(e.k)?(e.item.tl||0):0),0));
+  if(g.id!=='isc')return raw;
+  const effDisc=isOn('disc')?Math.min(DISC,raw):0;
+  return rnd(raw-effDisc);
+}
+
+function renderBudget(){
+  renderFilters();
+  const rf=ROOM_FILTERS.find(r=>r.id===curRoom)||ROOM_FILTERS[0];
+  const visibleGroups=GROUPS.filter(g=>curCat==='all'||g.id===curCat).map(g=>({
+    ...g,
+    shown:g.entries.filter(e=>rf.match(e.item.rooms))
+  })).filter(g=>g.shown.length>0);
+
+  if(!visibleGroups.length){
+    wrap.innerHTML=`<div class="empty-msg">Seçilen kategori ve mekân filtresine uygun kalem bulunamadı.</div>`;
+    updateSummary();
+    return;
+  }
+
+  wrap.innerHTML=visibleGroups.map(g=>{
+    const allGroupOn=g.shown.every(e=>isOn(e.k));
+    const body=viewMode==='cards'
+      ? `<div class="bgroup-cards">${g.shown.map(({k,item:i})=>`
+          <article class="card${isOn(k)?'':' off'}" data-c="${k}" style="--gcol:${g.col}">
+            <div class="icard-head">
+              <h4 class="ctitle"><label class="ichk"><input type="checkbox" data-k="${k}"${isOn(k)?' checked':''}><span>${i.t}</span></label></h4>
+              <span class="tl">${fmt(i.tl)}</span>
+            </div>
+            <div class="cmeta">
+              <span class="subtag">${i.sub}</span>
+              ${i.rooms.map(r=>`<span class="roomtag">${r}</span>`).join('')}
+            </div>
+            <ul class="${i.d.length>4?'dense':''}">${i.d.map(x=>`<li>${x}</li>`).join('')}</ul>
+            ${i.m.length?`<div class="media">${i.m.map(([s,c,kind])=>`<figure>${kind==='v'?`<video src="${s}" controls preload="metadata" playsinline></video>`:`<img src="${s}" alt="${c}" data-cap="${c}" loading="lazy">`}<figcaption>${c}</figcaption></figure>`).join('')}</div>`:''}
+          </article>`).join('')}</div>`
+      : `<table class="btable"><tbody>${g.shown.map(({k,item:i})=>`
+          <tr data-k="${k}" class="${isOn(k)?'':'off'}" style="--gcol:${g.col}">
+            <td><label class="ichk"><input type="checkbox" data-k="${k}"${isOn(k)?' checked':''}><span><b>${i.t}</b></span></label></td>
+            <td class="t-rooms"><span class="subtag">${i.sub}</span> ${i.rooms.map(r=>`<span class="roomtag">${r}</span>`).join(' ')}</td>
+            <td class="t-price">${fmt(i.tl)}</td>
+          </tr>`).join('')}</tbody></table>`;
+
+    const discHtml=(g.id==='isc'&&curRoom==='all')?`
+      <div class="disc-bar${isOn('disc')?'':' off'}" id="discBar">
+        <label class="ichk"><input type="checkbox" data-k="disc"${isOn('disc')?' checked':''}><span><b>Usta Anlaşma İndirimi</b> (7 işçilik kalemi paket indirimi)</span></label>
+        <div class="disc-nums">
+          <span>Brüt: <s id="iscSubTxt"></s></span>
+          <span class="d-amt" id="iscDiscTxt"></span>
+          <span class="d-net" id="iscNetTxt"></span>
+        </div>
+      </div>`:'';
+
+    return `<section class="bgroup" style="--gcol:${g.col}" data-gid="${g.id}">
+      <div class="bgroup-head">
+        <div class="bgroup-title">
+          <div class="bgroup-ico" aria-hidden="true">${g.ico}</div>
+          <div>
+            <h3>${g.n}</h3>
+            <p>${g.d}</p>
+          </div>
+        </div>
+        <div class="bgroup-meta">
+          <button type="button" class="bgroup-toggle" data-gtog="${g.id}">${allGroupOn?'Grubu Pasife Al':'Grubu Etkinleştir'}</button>
+          <div class="bgroup-tot">
+            <span data-gcnt="${g.id}"></span>
+            <b data-gtot="${g.id}"></b>
+          </div>
+        </div>
+      </div>
+      ${body}
+      ${discHtml}
+    </section>`;
+  }).join('');
+
+  updateSummary();
+}
+
+function renderScheduleTables(iscSub,discOn,effDisc,iscNet,ekSum,gTotals){
+  document.getElementById('iscTable').innerHTML=
+    items.map((i,idx)=>`<tr data-k="i${idx}" class="${isOn('i'+idx)?'':'off'}">
+      <td><label class="ichk"><input type="checkbox" data-k="i${idx}"${isOn('i'+idx)?' checked':''}><span>${i.t}</span></label></td>
+      <td>${fmt(i.tl)}</td>
+    </tr>`).join('')+
+    `<tr class="sub"><td>Kalemlerin toplamı</td><td>${effDisc>0?`<s>${fmt(iscSub)}</s>`:fmt(iscSub)}</td></tr>`+
+    `<tr class="disc${discOn?'':' off'}" data-k="disc">
+      <td><label class="ichk"><input type="checkbox" data-k="disc"${discOn?' checked':''}><span>Usta indirimi</span></label></td>
+      <td>${!discOn?`−${fmt(DISC)}`:effDisc>0?`−${fmt(effDisc)}`:'0 TL'}</td>
+    </tr>`+
+    `<tr class="tot"><td>${effDisc>0?'İndirimli toplam':'İşçilik toplamı'}</td><td>${fmt(iscNet)}</td></tr>`;
+
+  const ekGroups=GROUPS.filter(g=>g.id!=='isc');
+  document.getElementById('ekTable').innerHTML=
+    ekGroups.map(g=>{
+      const gTitle=g.n.replace(/^\d+\.\s*/,'');
+      return `<tr class="cat-div" style="--gcol:${g.col}">
+        <td><span class="c-dot"></span>${gTitle}</td>
+        <td>${fmt(gTotals[g.id])}</td>
+      </tr>`+
+      g.entries.map(({k,item:i})=>`<tr data-k="${k}" class="${isOn(k)?'':'off'}">
+        <td><label class="ichk"><input type="checkbox" data-k="${k}"${isOn(k)?' checked':''}><span>${i.t}</span></label></td>
+        <td>${fmt(i.tl)}</td>
+      </tr>`).join('');
+    }).join('')+
+    `<tr class="tot"><td>Ek kalemler toplamı</td><td>${fmt(ekSum)}</td></tr>`;
+}
+
+function updateSummary(){
+  const iscSub=rnd(items.reduce((a,b,idx)=>a+(isOn('i'+idx)?(b.tl||0):0),0));
+  const discOn=isOn('disc'),effDisc=discOn?Math.min(DISC,iscSub):0,iscNet=rnd(iscSub-effDisc);
+
+  const gTotals={};
+  GROUPS.forEach(g=>{gTotals[g.id]=groupNetTotal(g)});
+  const matVit=rnd(gTotals.ser+gTotals.vit);
+  const balNak=rnd(gTotals.bal+gTotals.nak);
+  const ekSum=rnd(matVit+balNak);
+  const grand=rnd(iscNet+ekSum);
+
+  const activeCount=items.filter((_,i)=>isOn('i'+i)).length+extra.filter((_,i)=>isOn('e'+i)).length;
+  const totalCount=items.length+extra.length;
+
+  // Top nav pill
+  const navTot=document.getElementById('navTotal');
+  if(navTot)navTot.textContent=fmt(grand);
+
+  // 3 Main Summary Cards (matching the Maliyet Çizelgesi layout)
+  document.getElementById('totals').innerHTML=`
+    <div class="tbox">
+      <span class="tbox-lbl"><span>${effDisc>0?'Usta işçilik (indirimli)':'Usta işçilik'}</span><span>${items.filter((_,i)=>isOn('i'+i)).length}/${items.length} kalem</span></span>
+      <b class="tbox-val">${fmt(iscNet)}</b>
+      <span class="tbox-sub">${effDisc>0?`<span>Brüt: <s>${fmt(iscSub)}</s></span><span>İndirim: −${fmt(effDisc)}</span>`:'<span>Usta indirimi kapalı</span>'}</span>
+    </div>
+    <div class="tbox">
+      <span class="tbox-lbl"><span>Ek kalemler</span><span>${extra.filter((_,i)=>isOn('e'+i)).length}/${extra.length} kalem</span></span>
+      <b class="tbox-val">${fmt(ekSum)}</b>
+      <span class="tbox-sub"><span>Malzeme & Vitrifiye: ${fmt(matVit)}</span><span>Balkon & Nakliye: ${fmt(balNak)}</span></span>
+    </div>
+    <div class="tbox grand">
+      <span class="tbox-lbl"><span>Genel toplam</span><span>${activeCount}/${totalCount} kalem dahil</span></span>
+      <b class="tbox-val">${fmt(grand)}</b>
+      <span class="tbox-sub"><span>İşçilik payı: %${grand?Math.round(iscNet/grand*100):0}</span><span>Ek kalem payı: %${grand?Math.round(ekSum/grand*100):0}</span></span>
+    </div>`;
+
+  // Render the side-by-side Maliyet Çizelgesi tables
+  renderScheduleTables(iscSub,discOn,effDisc,iscNet,ekSum,gTotals);
+
+  // Distribution bar & legend
+  const distBar=document.getElementById('distBar'),distLeg=document.getElementById('distLeg');
+  distBar.innerHTML=GROUPS.map(g=>{
+    const val=gTotals[g.id],pct=grand>0?(val/grand*100):0;
+    return pct>0?`<div class="dist-seg" style="width:${pct.toFixed(2)}%;background:${g.col}" title="${g.n}: ${fmt(val)} (%${Math.round(pct)})"></div>`:'';
+  }).join('');
+  distLeg.innerHTML=GROUPS.map(g=>{
+    const val=gTotals[g.id],pct=grand>0?Math.round(val/grand*100):0;
+    return `<div class="dist-item"><i class="dist-dot" style="background:${g.col}"></i><b>${g.n.replace(/^\d+\.\s*/,'').split(' (')[0]}</b><span>${fmt(val)} (%${pct})</span></div>`;
+  }).join('');
+
+  // Update per-group headers & discount banner if rendered
+  const rf=ROOM_FILTERS.find(r=>r.id===curRoom)||ROOM_FILTERS[0];
+  GROUPS.forEach(g=>{
+    const totEl=wrap.querySelector(`[data-gtot="${g.id}"]`),cntEl=wrap.querySelector(`[data-gcnt="${g.id}"]`);
+    if(!totEl)return;
+    const shown=g.entries.filter(e=>rf.match(e.item.rooms));
+    const onCnt=shown.filter(e=>isOn(e.k)).length;
+    const subTot=curRoom==='all'?gTotals[g.id]:rnd(shown.reduce((s,e)=>s+(isOn(e.k)?(e.item.tl||0):0),0));
+    cntEl.textContent=`${onCnt}/${shown.length} kalem etkin`+(g.id==='isc'&&curRoom==='all'&&effDisc>0?' · indirimli':'');
+    totEl.textContent=fmt(subTot);
+  });
+
+  const subTxt=document.getElementById('iscSubTxt'),discTxt=document.getElementById('iscDiscTxt'),netTxt=document.getElementById('iscNetTxt'),dBar=document.getElementById('discBar');
+  if(subTxt){
+    subTxt.textContent=fmt(iscSub);
+    discTxt.textContent=effDisc>0?`−${fmt(effDisc)}`:'0 TL';
+    netTxt.textContent=`Net: ${fmt(iscNet)}`;
+    dBar.classList.toggle('off',!discOn);
+  }
+
+  const un=(totalCount-activeCount)+(discOn?0:1);
+  rstBtn.hidden=un===0;
+  if(un>0)rstBtn.textContent=`Tümünü yeniden seç (${un} pasif)`;
+}
+
+renderBudget();
+
+iscEl.addEventListener('change',e=>{
+  const cb=e.target.closest('input[type=checkbox][data-k]');
+  if(!cb)return;
+  const key=keyOf(cb.dataset.k);
+  if(cb.checked)off.delete(key);else off.add(key);
+  save();renderBudget();
+});
+
+iscEl.addEventListener('click',e=>{
+  const doc=e.target.closest('[data-doc]');
+  if(doc){openLightbox(doc.dataset.doc,doc.dataset.docCap);return}
+  const catBtn=e.target.closest('[data-cat]');
+  if(catBtn){curCat=catBtn.dataset.cat;renderBudget();return}
+  const rmBtn=e.target.closest('[data-room]');
+  if(rmBtn){curRoom=rmBtn.dataset.room;renderBudget();return}
+  if(e.target.closest('#vmCards')){viewMode='cards';renderBudget();return}
+  if(e.target.closest('#vmTable')){viewMode='table';renderBudget();return}
+  const gtog=e.target.closest('[data-gtog]');
+  if(gtog){
+    const g=GROUPS.find(x=>x.id===gtog.dataset.gtog);
+    const rf=ROOM_FILTERS.find(r=>r.id===curRoom)||ROOM_FILTERS[0];
+    const shown=g.entries.filter(x=>rf.match(x.item.rooms));
+    const allOn=shown.every(x=>isOn(x.k));
+    shown.forEach(x=>{const key=keyOf(x.k);if(allOn)off.add(key);else off.delete(key)});
+    save();renderBudget();return;
+  }
+  if(e.target.closest('label,input,button,a,video,img[data-cap]'))return;
+  const tr=e.target.closest('tr[data-k]');
+  if(tr){const key=keyOf(tr.dataset.k);if(off.has(key))off.delete(key);else off.add(key);save();renderBudget()}
+});
+
+rstBtn.onclick=()=>{off.clear();save();renderBudget()};
+
+/* ---- Before-Renovation Categorized Photo Gallery ---- */
+const SNAPS=[
+  {g:'Mutfak & Balkon',s:F('mutfak1'),c:'Mutfak · Eski dolaplar'},
+  {g:'Mutfak & Balkon',s:F('mutfak2'),c:'Mutfak · Eski tezgâh ve fayans'},
+  {g:'Mutfak & Balkon',s:F('mutfak3'),c:'Mutfak · Evye ve batarya'},
+  {g:'Mutfak & Balkon',s:F('kombi'),c:'Mutfak · Mevcut kombi konumu'},
+  {g:'Mutfak & Balkon',s:F('mutfak-balkon'),c:'Mutfak balkonu'},
+  {g:'Banyo & Tuvalet',s:F('banyo1'),c:'Banyo · Genel görünüm'},
+  {g:'Banyo & Tuvalet',s:F('banyo2'),c:'Banyo · Tesisat ve duvar'},
+  {g:'Banyo & Tuvalet',s:F('banyo3'),c:'Banyo · Mevcut klozet'},
+  {g:'Banyo & Tuvalet',s:F('wc1'),c:'Tuvalet · Su tesisatı boruları'},
+  {g:'Banyo & Tuvalet',s:F('wc2'),c:'Tuvalet · Mevcut lavabo'},
+  {g:'Banyo & Tuvalet',s:F('wc3'),c:'Tuvalet · Eski alaturka taş'},
+  {g:'Salon & Odalar',s:F('koridor'),c:'Koridor · Giriş aksı'},
+  {g:'Salon & Odalar',s:F('koridor2'),c:'Koridor · İç hol'},
+  {g:'Salon & Odalar',s:F('salon'),c:'Salon · İç görünüm'},
+  {g:'Salon & Odalar',s:F('salon-balkon'),c:'Salon balkonu'},
+  {g:'Salon & Odalar',s:F('oda'),c:'Oda 1 · Mevcut durum'},
+  {g:'Salon & Odalar',s:F('oda2'),c:'Oda 2 · Mevcut durum'}
+];
+const GTABS=['Tümü','Mutfak & Balkon','Banyo & Tuvalet','Salon & Odalar'];
+let curGal='Tümü';
+const galTabs=document.getElementById('galTabs'),galGrid=document.getElementById('galGrid');
+function renderGal(){
+  galTabs.innerHTML=GTABS.map(t=>`<button type="button" class="fchip" data-gt="${t}" aria-pressed="${curGal===t}">${t}</button>`).join('');
+  const list=SNAPS.filter(x=>curGal==='Tümü'||x.g===curGal);
+  galGrid.innerHTML=list.map(x=>`<figure><img src="${x.s}" alt="${x.c}" data-cap="Bugünkü hâli · ${x.c}" loading="lazy"><figcaption>${x.c}</figcaption></figure>`).join('');
+}
+renderGal();
+galTabs.addEventListener('click',e=>{const b=e.target.closest('[data-gt]');if(b){curGal=b.dataset.gt;renderGal()}});
+
+/* ---- Global Lightbox ---- */
 const dlg=document.getElementById('lbx'),di=dlg.querySelector('img'),dp=dlg.querySelector('p');
-document.getElementById('isc').addEventListener('click',e=>{const im=e.target.closest('img[data-cap]');if(!im)return;di.src=im.src;di.alt=im.alt;dp.textContent=im.dataset.cap;dlg.showModal()});
+function openLightbox(src,cap){di.src=src;di.alt=cap||'';dp.textContent=cap||'';dlg.showModal()}
+document.addEventListener('click',e=>{
+  const im=e.target.closest('img[data-cap]');
+  if(im)openLightbox(im.src,im.dataset.cap);
+});
 dlg.addEventListener('click',e=>{if(e.target!==di)dlg.close()});
 })();
 </script>
+
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -1049,8 +1740,8 @@ const WS=[0.3,0.4,0.45,0.5,0.6,0.7,0.8,0.9,1.0];
 const nm=(l,x)=>l==='up'&&x.k==='door'&&x.gl.length?'Vitrinli üst dolap':TN[l][x.k];
 const cmT=w=>Math.round(w*100);
 function kitNotes(){const f=(r,l)=>kit[r][l].filter(x=>!x.off).map(x=>TN[l][x.k].split(' ')[0].toLowerCase()+' '+cmT(x.w)).join(' · ')||'yok';
- $('nE').textContent='Sağ kol: alt — '+f('E','lo')+' | üst — '+f('E','up');
- $('nS').textContent='Güney kolu: alt — '+f('S','lo')+' | üst — '+f('S','up')+' · buzdolabı ≈66 · girişte ≈'+cmT(KE-(kit.f+FW))+' cm boşluk'}
+ if($('nE'))$('nE').textContent='Sağ kol: alt — '+f('E','lo')+' | üst — '+f('E','up');
+ if($('nS'))$('nS').textContent='Güney kolu: alt — '+f('S','lo')+' | üst — '+f('S','up')+' · buzdolabı ≈66 · girişte ≈'+cmT(KE-(kit.f+FW))+' cm boşluk'}
 let kitMsg='';
 function kitEd(){const sec=[['E','lo','Sağ kol · alt dolaplar'],['E','up','Sağ kol · üst dolaplar'],['S','lo','Güney kolu (buzdolabı yanı) · alt dolaplar'],['S','up','Güney kolu · üst dolaplar']];
  $('kitEd').innerHTML=sec.map(([r,l,t])=>{const L=kit[r][l],used=runUsed(r,l);
