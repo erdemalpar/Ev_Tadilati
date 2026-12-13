@@ -147,7 +147,7 @@ const M=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:.7},o));
 const cvTex=(f,s,rx,ry)=>{const c=document.createElement('canvas');c.width=c.height=s;f(c.getContext('2d'),s);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);return t};
 const checker=(g,s)=>{const q=s/4;for(let i=0;i<4;i++)for(let j=0;j<4;j++){g.fillStyle=(i+j)%2?'#d9a3a6':'#f3e6e4';g.fillRect(i*q,j*q,q,q)}};
 const mat={
- floor:M({color:0xdddddd,roughness:.35}),splash:M({color:0xffffff,roughness:.3}),
+ floor:M({color:0xdddddd,roughness:.85}),splash:M({color:0xffffff,roughness:.3}),
  balc:M({map:cvTex(checker,256,3,1.2),side:THREE.DoubleSide}),
  wall:M({color:0xe8e2d4}),
  cab:M({color:0xa4a6a5,roughness:.45}),plinth:M({color:0x3d3f42}),
@@ -306,7 +306,7 @@ function tileTex(item,cb){if(texCache[item.img])return cb(texCache[item.img]);
  const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
   g.strokeStyle='rgba(150,150,150,.55)';g.lineWidth=Math.max(2,c.width/220);g.strokeRect(0,0,c.width,c.height);
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANI;texCache[item.img]=t;cb(t)};im.src=item.img}
-function applyFloor(it){tileTex(it,t=>{const tt=t.clone();tt.needsUpdate=true;tt.repeat.set(W*100/it.w,D*100/it.h);mat.floor.map=tt;mat.floor.color.set(0xffffff);mat.floor.needsUpdate=true})}
+function applyFloor(it){tileTex(it,t=>{const tt=t.clone();tt.needsUpdate=true;tt.repeat.set(W*100/it.w,D*100/it.h);mat.floor.map=tt;mat.floor.color.set(0xb4b4b4);mat.floor.needsUpdate=true})}
 function applyWall(it){tileTex(it,t=>{[[spE.material,D],[spS.material,SPS]].forEach(([m,len])=>{const tt=t.clone();tt.needsUpdate=true;tt.repeat.set(len*100/it.w,(1.5-TOP)*100/it.h);m.map=tt;m.needsUpdate=true})})}
 
 // ---- panel ----
