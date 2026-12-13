@@ -109,7 +109,7 @@ h3{font-size:15px;margin:4px 0}
 <section id="notes">
 <div><h2>Yapılan değişiklikler</h2><ul>
 <li>Giriş kapısı batı duvarına, eski peteğin yerine alındı; o petek kaldırıldı</li>
-<li>Kombi balkona, mutfak dış duvarının balkon tarafına taşındı</li>
+<li>Kombi balkona, balkonun yan duvarına taşındı</li>
 <li>Dolap sağ duvar boyunca uzatılıp güney duvarında kapıya kadar L olarak döndürüldü</li>
 <li>Buzdolabı güney kolunun ucunda; giriş önünde ≈50 cm boşluk kaldı, sol duvar tamamen boş</li>
 </ul></div>
@@ -347,18 +347,23 @@ const SPS=1.8;const spS=new THREE.Mesh(new THREE.PlaneGeometry(SPS,1.5-TOP),mat.
  box(fw,fh,fd,uc,fh/2,fd/2,mat.fridge,g);box(fw-0.02,0.005,0.004,uc,1.2,fd+0.002,mat.black,g);box(0.02,0.5,0.02,u0+0.07,1.45,fd+0.02,mat.steel,g);box(0.02,0.4,0.02,u0+0.07,0.85,fd+0.02,mat.steel,g);
  labs.push(['Buzdolabı',toW('S',uc,fh+0.12,fd/2),groups.fridge])}
 
-// balcony
-const BD=1.3;
-{const s=new THREE.Shape();s.moveTo(-0.2,0);s.lineTo(3.2,0);s.lineTo(3.2,0.8);s.lineTo(2.7,BD);s.lineTo(-0.2,BD);s.lineTo(-0.2,0);
+// balcony (from the walkthrough video, 3:51–3:58): small, closed on the west by the building wall,
+// a column right of the door, railing in front with an angled return at the east end
+const BD=1.1,BW=2.1;
+{const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(BW,0);s.lineTo(BW,BD-0.45);s.lineTo(BW-0.45,BD);s.lineTo(0,BD);s.lineTo(0,0);
  const m=new THREE.Mesh(new THREE.ShapeGeometry(s),mat.balc);m.rotation.x=-Math.PI/2;m.position.set(0,-0.01,-T);m.receiveShadow=true;scene.add(m);
- const pts=[[-0.2,-T],[-0.2,-T-BD],[2.7,-T-BD],[3.2,-T-0.8],[3.2,-T]];
+ const pts=[[0,-T-BD],[BW-0.45,-T-BD],[BW,-T-BD+0.45],[BW,-T]];
  for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
   const g=new THREE.Group();g.position.set((a[0]+b[0])/2,0,(a[1]+b[1])/2);g.rotation.y=-ang;scene.add(g);
   box(len,0.04,0.05,0,1.0,0,mat.rail,g);const net=new THREE.Mesh(new THREE.PlaneGeometry(len,0.7),mat.net);net.position.y=0.5;g.add(net);
   const n=Math.max(1,Math.floor(len/0.35));for(let k=0;k<=n;k++)box(0.02,1,0.02,-len/2+k*len/n,0.5,0.02,mat.rail,g)}
- // boiler moved to balcony (outside face of kitchen wall)
- box(0.42,0.72,0.34,2.75,1.9,-T-0.17,mat.boiler);box(0.43,0.22,0.35,2.75,1.6,-T-0.17,mat.boilerB);
- labs.push(['Kombi (balkonda)',new THREE.Vector3(2.75,2.4,-T-0.17)],['Balkon',new THREE.Vector3(1.2,0.3,-0.9)])}
+ // building wall closing the west side (full height in the kitchen view, cut down in the whole-house view)
+ box(T,H,BD,-T/2,H/2,-T-BD/2,mat.wall,groups.walls);
+ // column right of the balcony door
+ box(0.25,H,0.25,1.2,H/2,-T-0.125,mat.wall,groups.walls);
+ // boiler moved to the balcony, on the west wall
+ box(0.34,0.72,0.42,0.17,1.9,-T-0.6,mat.boiler);box(0.35,0.22,0.43,0.175,1.6,-T-0.6,mat.boilerB);
+ labs.push(['Kombi (balkonda)',new THREE.Vector3(0.17,2.4,-T-0.6)],['Balkon',new THREE.Vector3(1.0,0.3,-0.75)])}
 
 labs.push(['Pencere',new THREE.Vector3(1.8,2.45,0),northG],['Balkon kapısı',new THREE.Vector3(0.65,2.25,0),northG],['Petek',new THREE.Vector3(1.75,0.6,0.35),northG],['Giriş kapısı',new THREE.Vector3(0.05,2.3,(DZ0+DZ1)/2),westG]);
 const dims=[['3,00 m',new THREE.Vector3(W/2,0.02,D+0.45)],['3,60 m',new THREE.Vector3(-0.55,0.02,D/2)],['Sağ kol ≈3,60 m',new THREE.Vector3(W-CD-0.12,TOP+0.06,2.2)],['Güney kolu ≈1,80 m + buzdolabı',new THREE.Vector3(2.0,TOP+0.06,D-CD-0.12)],['Giriş önü boş ≈50 cm',new THREE.Vector3(0.25,0.05,D-0.3)],['Kapı 80 cm',new THREE.Vector3(0.25,0.03,(DZ0+DZ1)/2)]];
@@ -388,37 +393,41 @@ function floorRect(x0,z0,x1,z1,m,uvf){const g=new THREE.PlaneGeometry(x1-x0,z1-z
  const p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++){const [u,v]=uvf(p.getX(i),p.getZ(i));uv.setXY(i,u,v)}
  const f=new THREE.Mesh(g,m);f.receiveShadow=true;house.add(f);return f}
 const tileUV=(x,z)=>[x/W,1-z/D],lamUV=(x,z)=>[x/1.2,-z/1.2]; // tileUV continues the kitchen floor pattern
-function wallRun(a0,a1,open,win,mk){a0-=T/2;a1+=T/2;let s=a0;
+const WH=2.5; // banyo and tuvalet walls go up to the 2.5 m ceiling, the rest are cut at HC
+function wallRun(a0,a1,open,win,mk,h=HC){a0-=T/2;a1+=T/2;let s=a0;
  const cuts=[...open.map(o=>[o[0],o[1],'d']),...win.map(o=>[o[0],o[1],'w'])].sort((p,q)=>p[0]-q[0]);
  const seg=(a,b,y0,y1,m)=>{if(b-a>0.01)mk(a,b,y0,y1,m)};
- cuts.forEach(([a,b,k])=>{seg(s,a,0,HC,hwall);if(k==='w'){seg(a,b,0,0.9,hwall);seg(a,b,0.9,HC,mat.glass)}s=b});seg(s,a1,0,HC,hwall)}
-const hwX=(z,a0,a1,open=[],win=[])=>wallRun(a0,a1,open,win,(a,b,y0,y1,m)=>box(b-a,y1-y0,T,(a+b)/2,(y0+y1)/2,z,m,house));
-const hwZ=(x,a0,a1,open=[],win=[])=>wallRun(a0,a1,open,win,(a,b,y0,y1,m)=>box(T,y1-y0,b-a,x,(y0+y1)/2,(a+b)/2,m,house));
+ cuts.forEach(([a,b,k])=>{seg(s,a,0,h,hwall);if(k==='w'){seg(a,b,0,0.9,hwall);seg(a,b,0.9,h,mat.glass)}else if(h>2.1)seg(a,b,2.1,h,hwall);s=b});seg(s,a1,0,h,hwall)}
+const hwX=(z,a0,a1,open=[],win=[],h)=>wallRun(a0,a1,open,win,(a,b,y0,y1,m)=>box(b-a,y1-y0,T,(a+b)/2,(y0+y1)/2,z,m,house),h);
+const hwZ=(x,a0,a1,open=[],win=[],h)=>wallRun(a0,a1,open,win,(a,b,y0,y1,m)=>box(T,y1-y0,b-a,x,(y0+y1)/2,(a+b)/2,m,house),h);
 // sketch grid → metres: 1 sketch cell ≈ 1 m, kitchen row stretched to the measured 3.6 m
 const XA=-2.25,XK=-1.25,XS=-7.0,XT=2.125,XE=6.5,XR2=3.25,XR3=-3.75; // antre west, corridor west, salon west facade, WC east, 1. oda east, 2./3. oda sides
 const ZW=5.1,ZB=7.1,ZR=8.1,ZE=11.6,Z1=4.6; // WC/banyo, banyo/corridor, rooms line, south facade, 1. oda north
 const HB={x0:XS-1.5,x1:XE,z0:-1.5,z1:ZE};
 // kitchen (its own full-height walls are hidden in this view)
-hwX(0,0,W,[[0.25,1.05]],[[1.2,2.4]]);hwZ(W,0,D);hwZ(0,0,D,[[DZ0,DZ1]]);
+hwX(-T/2,0,W,[[0.25,1.05]],[[1.2,2.4]]);hwZ(W+T/2,0,D);hwZ(-T/2,0,D,[[DZ0,DZ1]]); // on the kitchen's own wall lines, behind the backsplash
+// kitchen balcony: building wall on its west side and the column by the door, cut down like the other walls
+box(T,HC,BD,-T/2,HC/2,-T-BD/2,hwall,house);
+box(0.25,HC,0.25,1.2,HC/2,-T-0.125,hwall,house);
 // antre: entrance door in the north wall, radiator to its right; salon door + corridor opening in the south wall
-hwX(0,XA,0,[[-1.95,-1.05]]);hwZ(XA,0,D);
+hwX(-T/2,XA,0,[[-1.95,-1.05]]);hwZ(XA,0,D);
 box(0.5,0.55,0.08,-0.5,0.42,0.12,mat.white,house);
-hwX(D,XS,W,[[-2.1,-1.4],[-1.15,-0.1]],[[-5.9,-4.1]]);
+hwX(D,XS,-T/2,[[-2.1,-1.4],[-1.15,-0.1]],[[-5.9,-4.1]]);hwX(D+T/2,0,XT,[],[],WH);hwX(D+T/2,XT,W);
 // tuvalet + banyo east of the corridor, upper corridor between banyo and the rooms
-hwZ(XT,D,ZW);hwX(ZW,0,W);hwX(ZB,0,W);
-hwZ(0,D,ZB,[[4.0,4.75],[6.2,6.9]]);
+hwZ(XT,D,ZW,[],[],WH);hwX(ZW,0,W,[],[],WH);hwX(ZB,0,W,[[0.35,1.1]],[],WH);
+hwZ(0,D,ZB,[[4.0,4.75]],[],WH);
 // corridor west wall / salon
 hwZ(XK,D,ZR);
 hwZ(XS,D,ZR,[[4.4,5.3]],[[5.6,7.6]]);
 // 1. oda
-hwX(Z1,W,XE);hwZ(W,Z1,ZR,[[7.2,7.95]]);hwZ(XE,Z1,ZR,[],[[5.5,7.2]]);
+hwX(Z1,W,XE);hwZ(W,Z1,ZW);hwZ(W,ZW,ZB,[],[],WH);hwZ(W,ZB,ZR,[[7.2,7.95]]);hwZ(XE,Z1,ZR,[],[[5.5,7.2]]);
 // rooms line: salon / 3. oda / corridor end / 2. oda / 1. oda
 hwX(ZR,XS,XE,[[-1.1,-0.4],[2.0,2.8]],[[-6.2,-4.6]]);
 // 2. and 3. oda
 hwZ(XR3,ZR,ZE,[],[[9.2,10.6]]);hwZ(-0.25,ZR,ZE);hwZ(XR2,ZR,ZE,[],[[9.2,10.6]]);
 hwX(ZE,XR3,XR2,[],[[-3.4,-2.5],[-1.6,-0.7],[0.6,2.4]]);
 // floors: new tiles where the tiler works (antre, corridors, tuvalet, banyo), laminate in rooms
-[[XA,0,0,D],[XK,D,0,ZR],[0,ZB,W,ZR],[0,D,XT,ZW],[0,ZW,W,ZB]].forEach(r=>floorRect(...r,mat.floor,tileUV));
+[[XA,0,0,D],[XK,D,0,ZR],[0,ZB,W,ZR]].forEach(r=>floorRect(...r,mat.floor,tileUV));
 [[XS,D,XK,ZR],[W,Z1,XE,ZR],[-0.25,ZR,XR2,ZE],[XR3,ZR,-0.25,ZE]].forEach(r=>floorRect(...r,lamMat,lamUV));
 // salon balcony on the west facade
 {const z0=D+0.15,z1=ZR-0.15,bw=1.4,x0=XS-T;
@@ -427,23 +436,94 @@ hwX(ZE,XR3,XR2,[],[[-3.4,-2.5],[-1.6,-0.7],[0.6,2.4]]);
  for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
   const g=new THREE.Group();g.position.set((a[0]+b[0])/2,0,(a[1]+b[1])/2);g.rotation.y=-ang;house.add(g);
   box(len,0.04,0.05,0,1.0,0,mat.rail,g);const net=new THREE.Mesh(new THREE.PlaneGeometry(len,0.7),mat.net);net.position.y=0.5;g.add(net)}}
-// banyo (x 0…3, z 5.1…7.1): shower in the east corner, toilet on the east wall, vanity on the north wall, radiator on the south wall
+// banyo finish: QUA Vanya 60x120 on the floor, Bien Turin Grey 60x120 on the walls (laid horizontally)
+const bathFloorM=M({color:0xd6d6d6,roughness:.3}),bathWallM=M({color:0xdedede,roughness:.25});
+function loadTile(src,m){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
+ g.strokeStyle='rgba(150,150,150,.55)';g.lineWidth=Math.max(2,c.width/220);g.strokeRect(0,0,c.width,c.height);
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANI;m.map=t;m.needsUpdate=true};im.src=src}
+loadTile('t/f141.jpg',bathFloorM);loadTile('t/f129.jpg',bathWallM);
+[[0,ZW,W,ZB],[0,D,XT,ZW]].forEach(r=>floorRect(...r,bathFloorM,(x,z)=>[x/1.2,-z/0.6])); // banyo + tuvalet
+// wall tile panel: a0…a1 along the wall, y0…y1 high; dir says which way the face looks (+z,-z,+x,-x)
+function tilePanel(a0,a1,y0,y1,dir,at){const len=a1-a0,h=y1-y0,g=new THREE.PlaneGeometry(len,h),uv=g.attributes.uv,p=g.attributes.position;
+ for(let i=0;i<uv.count;i++)uv.setXY(i,(p.getX(i)+len/2+a0)/1.2,(p.getY(i)+h/2+y0)/0.6);
+ const m=new THREE.Mesh(g,bathWallM),c=(a0+a1)/2,y=(y0+y1)/2,o=0.004;m.receiveShadow=true;
+ if(dir==='+z'){m.position.set(c,y,at+o)}else if(dir==='-z'){m.position.set(c,y,at-o);m.rotation.y=Math.PI}
+ else if(dir==='+x'){m.position.set(at+o,y,c);m.rotation.y=Math.PI/2}else{m.position.set(at-o,y,c);m.rotation.y=-Math.PI/2}
+ house.add(m)}
+// floor to ceiling (2.5 m) in both rooms; above the doors from 2.1 m
+{const x0=T/2,x1=W-T/2,zn=ZW+T/2,zs=ZB-T/2; // banyo
+ tilePanel(x0,x1,0,WH,'+z',zn);
+ tilePanel(x0,0.35,0,WH,'-z',zs);tilePanel(1.1,x1,0,WH,'-z',zs);tilePanel(0.35,1.1,2.1,WH,'-z',zs);
+ tilePanel(zn,zs,0,WH,'+x',x0);tilePanel(zn,zs,0,WH,'-x',x1)}
+{const x0=T/2,x1=XT-T/2,zn=D+T,zs=ZW-T/2; // tuvalet
+ tilePanel(x0,x1,0,WH,'+z',zn);tilePanel(x0,x1,0,WH,'-z',zs);
+ tilePanel(zn,4.0,0,WH,'+x',x0);tilePanel(4.75,zs,0,WH,'+x',x0);tilePanel(4.0,4.75,2.1,WH,'+x',x0);
+ tilePanel(zn,zs,0,WH,'-x',x1)}
+// washbasin sets on north walls (room side is +z). z0 = inner wall face, zw = wall centre line.
+const grayC=M({color:0x7b7e82,roughness:.45}),chrome=M({color:0xd5dade,metalness:.35,roughness:.2}),
+ mirrorM=M({color:0xbccbd3,metalness:.1,roughness:.12}),bowlM=M({color:0xe9ecee,roughness:.2}),ledM=M({color:0xffffff,emissive:0xfff1d0,emissiveIntensity:1});
+function faucet(x,y,z){box(0.035,0.13,0.035,x,y+0.065,z,chrome,house);box(0.03,0.025,0.12,x,y+0.12,z+0.05,chrome,house);box(0.015,0.05,0.015,x,y+0.17,z-0.01,chrome,house)}
+// wall-hung rimless toilet with concealed cistern: rounded bowl, slim soft-close seat, white flush plate with two round buttons.
+// Placed at a wall face (px,pz); rot turns the local "out of the wall" axis (-z) into the room.
+const wcWhite=M({color:0xfbfbfb,roughness:.15});
+function wcHung(px,pz,rot){const g=new THREE.Group();g.position.set(px,0,pz);g.rotation.y=rot;house.add(g);
+ const dShape=(w,l)=>{const s=new THREE.Shape();s.moveTo(-w,0);s.lineTo(w,0);s.lineTo(w,l*0.58);s.bezierCurveTo(w,l*0.93,w*0.55,l,0,l);s.bezierCurveTo(-w*0.55,l,-w,l*0.93,-w,l*0.58);s.lineTo(-w,0);return s};
+ const ext=(shp,h,y,bv)=>{const geo=new THREE.ExtrudeGeometry(shp,{depth:h,bevelEnabled:true,bevelThickness:bv,bevelSize:bv,bevelSegments:4,curveSegments:24});geo.rotateX(-Math.PI/2);
+  const m=new THREE.Mesh(geo,wcWhite);m.position.y=y;m.castShadow=m.receiveShadow=true;g.add(m)};
+ ext(dShape(0.15,0.48),0.13,0.25,0.03);   // bowl
+ ext(dShape(0.09,0.26),0.12,0.12,0.03);   // tapered underside towards the wall
+ ext(dShape(0.165,0.5),0.006,0.43,0.006); // seat
+ ext(dShape(0.16,0.49),0.006,0.448,0.006);// lid
+ box(0.25,0.165,0.015,0,1.05,-0.008,wcWhite,g);
+ [[0.035,0.036,0.044],[-0.07,0.024,0.031]].forEach(([x,r0,r1])=>{const r=new THREE.Mesh(new THREE.RingGeometry(r0,r1,40),chrome);r.position.set(x,1.05,-0.017);r.rotation.y=Math.PI;g.add(r)})}
+// tuvalet: Orka Conza 45 in grey — floor-standing 45 cm cabinet, white compact basin, mirror with a shelf
+function vanityConza(cx,z0,zw){
+ box(0.45,0.7,0.25,cx,0.35,z0+0.125,grayC,house);box(0.44,0.008,0.005,cx,0.68,z0+0.252,anthr,house);
+ box(0.47,0.14,0.27,cx,0.77,z0+0.135,mat.white,house);box(0.3,0.01,0.15,cx-0.04,0.842,z0+0.15,bowlM,house);faucet(cx+0.15,0.84,z0+0.05);
+ box(0.47,0.03,0.12,cx,1.22,z0+0.06,grayC,house);box(0.45,0.6,0.02,cx,1.54,z0+0.01,mirrorM,house)}
+// banyo: Orka Purus 65 — anthracite wall-hung cabinet, white basin, mirror with canopy light, side cabinet and shelf
+function vanityPurus(cx,z0,zw){
+ box(0.63,0.5,0.44,cx,0.55,z0+0.22,anthr,house);box(0.62,0.008,0.005,cx,0.55,z0+0.442,mat.black,house);
+ box(0.66,0.13,0.47,cx,0.865,z0+0.235,mat.white,house);box(0.42,0.01,0.28,cx,0.932,z0+0.25,bowlM,house);faucet(cx,0.93,z0+0.06);
+ const mx=cx-0.125;
+ box(0.5,0.62,0.015,mx,1.55,z0+0.008,anthr,house);box(0.48,0.6,0.02,mx,1.55,z0+0.02,mirrorM,house);
+ box(0.5,0.03,0.12,mx,1.225,z0+0.06,anthr,house);box(0.5,0.06,0.16,mx,1.89,z0+0.08,anthr,house);
+ [mx-0.12,mx+0.12].forEach(x=>box(0.06,0.006,0.06,x,1.857,z0+0.1,ledM,house));
+ box(0.24,0.72,0.16,cx+0.255,1.56,z0+0.08,anthr,house)}
+// banyo (x 0…3, z 5.1…7.1): shower in the east corner, toilet on the east wall, vanity on the north wall, radiator + door on the south wall (from the upper corridor)
 {const xe=W-T/2,zn=ZW+T/2,zs=ZB-T/2;
- const gl=new THREE.MeshStandardMaterial({color:0xcfe9f5,transparent:true,opacity:.3,roughness:.05,side:THREE.DoubleSide});
- box(0.9,0.06,0.9,xe-0.45,0.03,zn+0.45,mat.white,house);
- [[xe-0.9,zn+0.45,Math.PI/2],[xe-0.45,zn+0.9,0]].forEach(([px,pz,r])=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(0.9,1.9),gl);p.position.set(px,1.0,pz);p.rotation.y=r;house.add(p)});
- box(0.54,0.36,0.36,xe-0.27,0.42,6.55,mat.white,house);box(0.12,0.85,0.5,xe-0.06,0.75,6.55,mat.white,house);
- box(0.6,0.6,0.08,1.6,0.5,zs-0.05,mat.white,house);
- box(0.85,0.5,0.46,0.8,0.6,zn+0.23,anthr,house);box(0.86,0.06,0.48,0.8,0.88,zn+0.24,mat.white,house)}
+ const gl=new THREE.MeshStandardMaterial({color:0xdcecf2,transparent:true,opacity:.22,roughness:.05,side:THREE.DoubleSide});
+ // walk-in shower, 120x90 cm, level with the floor: Turin Grey inside, black grid ("crittall") glass to 2.0 m,
+ // a sliding door in the front panel with a square black handle
+ {const sx0=xe-1.2,sz1=zn+0.9,GH=2.0,fb=0.025;
+  const fl=floorRect(sx0,zn,xe,sz1,bathWallM,(x,z)=>[x/1.2,-z/0.6]);fl.position.y=0.004;
+  box(0.7,0.006,0.06,xe-0.6,0.01,zn+0.12,mat.black,house); // linear drain along the back wall
+  // a glass panel with its grid: along = 'x' (front, at z=at) or 'z' (side, at x=at); a0…a1 its extent; cols vertical bays
+  const panel=(along,a0,a1,at,cols)=>{const len=a1-a0,c=(a0+a1)/2;
+   const g=new THREE.Mesh(new THREE.PlaneGeometry(len,GH),gl);g.position.y=GH/2;if(along==='x')g.position.set(c,GH/2,at);else{g.position.set(at,GH/2,c);g.rotation.y=Math.PI/2}house.add(g);
+   const bar=(u0,u1,y0,y1)=>{const l=Math.max(u1-u0,fb),h=Math.max(y1-y0,fb),u=(u0+u1)/2,y=(y0+y1)/2;
+    if(along==='x')box(l,h,fb,u,y,at,mat.black,house);else box(fb,h,l,at,y,u,mat.black,house)};
+   [fb/2,0.5,1.0,1.5,GH-fb/2].forEach(y=>bar(a0,a1,y,y));                       // rails and muntins
+   for(let i=0;i<=cols;i++){const u=a0+len*i/cols;bar(u,u,0,GH)}};             // stiles and mullions
+  panel('x',sx0,xe,sz1,4);panel('z',zn,sz1,sx0,3);
+  // square handle on the sliding leaf
+  {const hx=sx0+0.6,hz=sz1;[-1,1].forEach(k=>{box(0.012,0.16,0.012,hx-0.05,1.05,hz+k*0.04,mat.black,house);box(0.012,0.012,0.04,hx-0.05,1.13,hz+k*0.02,mat.black,house);box(0.012,0.012,0.04,hx-0.05,0.97,hz+k*0.02,mat.black,house)})}}
+ wcHung(xe,6.55,Math.PI/2);
+ // towel radiator (white ladder, 50x120 cm) in place of the old panel radiator, chrome valves at the bottom
+ {const tx=1.6,tz=zs-0.06,y0=0.18,hh=1.2,w=0.5;
+  [-1,1].forEach(k=>{box(0.035,hh,0.035,tx+k*w/2,y0+hh/2,tz,mat.white,house);
+   box(0.045,0.05,0.045,tx+k*w/2,y0-0.04,tz,chrome,house);box(0.02,0.02,0.06,tx+k*w/2,y0-0.06,tz+0.03,chrome,house)});
+  let y=y0+hh-0.04;[4,5,8,3].forEach(n=>{for(let i=0;i<n;i++){box(w,0.018,0.022,tx,y,tz,mat.white,house);y-=0.048}y-=0.05})}
+ vanityPurus(0.8,zn,ZW)}
 // tuvalet (x 0…2.1, z 3.6…5.1): wall-hung toilet replacing the squat pan, Orka Conza 45 by the door
-{const xe=XT-T/2;box(0.54,0.36,0.36,xe-0.27,0.42,4.35,mat.white,house);box(0.12,0.85,0.5,xe-0.06,0.75,4.35,mat.white,house);
- box(0.45,0.5,0.32,0.9,0.6,D+T/2+0.16,anthr,house);box(0.46,0.12,0.34,0.9,0.91,D+T/2+0.17,mat.white,house)}
+{const xe=XT-T/2;wcHung(xe,4.35,Math.PI/2);
+ vanityConza(0.9,D+T,D+T/2)}
 // room names (as in the sketch) with approximate areas
 [['Mutfak',[[0,0,W,D]]],['Antre',[[XA,0,0,D]]],['Koridor',[[XK,D,0,ZR],[0,ZB,W,ZR]]],['Salon',[[XS,D,XK,ZR]]],['1. oda',[[W,Z1,XE,ZR]]],
  ['2. oda',[[-0.25,ZR,XR2,ZE]]],['3. oda',[[XR3,ZR,-0.25,ZE]]],['Tuvalet',[[0,D,XT,ZW]]],['Banyo',[[0,ZW,W,ZB]]]]
  .forEach(([n,rs])=>{const a=rs.reduce((s,[x0,z0,x1,z1])=>s+(x1-x0)*(z1-z0),0),[x0,z0,x1,z1]=rs[0];
   houseLabs.push([`${n} ≈${a.toFixed(0)} m²`,(n==='Koridor'?new THREE.Vector3(1.5,0.15,7.6):new THREE.Vector3((x0+x1)/2,0.15,(z0+z1)/2))])});
-houseLabs.push(['Giriş kapısı',new THREE.Vector3(-1.5,0.15,0.45)],['Salon balkonu',new THREE.Vector3(XS-0.85,0.15,5.85)],['Mutfak balkonu',new THREE.Vector3(1.5,0.15,-0.8)]);
+houseLabs.push(['Giriş kapısı',new THREE.Vector3(-1.5,0.15,0.45)],['Salon balkonu',new THREE.Vector3(XS-0.85,0.15,5.85)],['Mutfak balkonu',new THREE.Vector3(1.0,0.15,-0.7)]);
 const all=[...labs.map(([t,p,g])=>({t,p,g,d:false,m:0})),...dims.map(([t,p])=>({t,p,d:true,m:0})),...houseLabs.map(([t,p])=>({t,p,d:false,m:1}))];
 all.forEach(o=>{o.el=document.createElement('div');o.el.className='lb'+(o.d?' d':'');o.el.textContent=o.t;labelsEl.appendChild(o.el)});
 
@@ -464,11 +544,12 @@ frame();
 // view toggles
 const press=(b,on)=>b.setAttribute('aria-pressed',on);
 function setView(top){cam=top?ortho:persp;ctr.enabled=!top;press($('v3'),!top);press($('vt'),top);groups.upper.visible=!top&&$('tUp').getAttribute('aria-pressed')==='true'}
-function setMode(h){houseMode=h;house.visible=h;groups.walls.visible=!h;groups.upper.visible=!h&&cam===persp&&$('tUp').getAttribute('aria-pressed')==='true';press($('mK'),!h);press($('mH'),h);
+function setMode(h){houseMode=h;house.visible=h;groups.walls.visible=!h;groups.upper.visible=cam===persp&&$('tUp').getAttribute('aria-pressed')==='true';press($('mK'),!h);press($('mH'),h);
  const cx=h?(HB.x0+HB.x1)/2:W/2,cz=h?(HB.z0+HB.z1)/2:D/2-0.5;ortho.up.set(0,0,h?1:-1);ortho.position.set(cx,20,cz);ortho.lookAt(cx,0,cz);
- if(h){persp.position.set(-1,15,-6.5);ctr.target.set(-1,0,5.2);ctr.maxDistance=35}else{persp.position.set(-1.4,2.85,-0.1);ctr.target.set(1.9,1.0,2.0);ctr.maxDistance=16}
+ if(h){persp.position.set(-3.3,5.5,-4.3);ctr.target.set(1.2,0.2,2.9);ctr.maxDistance=35}else{persp.position.set(-1.4,2.85,-0.1);ctr.target.set(1.9,1.0,2.0);ctr.maxDistance=16}
  ctr.update();resize()}
 $('mK').onclick=()=>setMode(false);$('mH').onclick=()=>setMode(true);
+setMode(true); // the page opens on the whole house
 $('v3').onclick=()=>setView(false);$('vt').onclick=()=>setView(true);
 $('tDim').onclick=e=>{showDim=!showDim;dimG.visible=showDim;press(e.currentTarget,showDim)};
 $('tLab').onclick=e=>{showLab=!showLab;press(e.currentTarget,showLab)};
