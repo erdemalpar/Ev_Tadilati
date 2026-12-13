@@ -58,6 +58,10 @@ main.pc{grid-template-columns:minmax(0,1fr) 48px}
 <button class="tb" id="bR" aria-pressed="false">Korkuluk</button>
 <button class="tb" id="bC" aria-pressed="false">Cam balkon</button>
 <button class="tb" id="bP" aria-pressed="true">PVC</button>
+<span style="width:1px;background:var(--line);margin:0 4px"></span>
+<span style="align-self:center;font-size:13px;color:var(--muted,#9aa0a6)">Banyo ve tuvalet fayansı:</span>
+<button class="tb" id="fT" aria-pressed="true">Zemin Turin · Duvar Vanya</button>
+<button class="tb" id="fV" aria-pressed="false">Zemin Vanya · Duvar Turin</button>
 </div>
 </div>
 
@@ -564,12 +568,16 @@ hwX(ZE,XR3,XR2); // no windows on this side of 2. and 3. oda
  const m=new THREE.Mesh(new THREE.PlaneGeometry(bw,z1-z0),mat.balc);m.rotation.x=-Math.PI/2;m.position.set(x0-bw/2,-0.01,(z0+z1)/2);m.receiveShadow=true;house.add(m);
  const pts=[[x0,z0],[x0-bw,z0],[x0-bw,z1-0.5],[x0-bw+0.5,z1],[x0,z1]];
  camBalkon(pts,house,WH)} // cam balkon with grey frames
-// banyo finish: QUA Vanya 60x120 on the floor, Bien Turin Grey 60x120 on the walls (laid horizontally)
+// banyo + tuvalet finish: two 60x120 tiles (QUA Vanya, Bien Turin Grey), swappable between floor and walls; default Turin floor, Vanya walls
 const bathFloorM=M({color:0xd6d6d6,roughness:.3}),bathWallM=M({color:0xdedede,roughness:.25});
-function loadTile(src,m){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
+function loadTile(src,m,done){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);
  g.strokeStyle='rgba(150,150,150,.55)';g.lineWidth=Math.max(2,c.width/220);g.strokeRect(0,0,c.width,c.height);
- const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANI;m.map=t;m.needsUpdate=true};im.src=src}
-loadTile('t/f141.jpg',bathFloorM);loadTile('t/f129.jpg',bathWallM);
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANI;m.map=t;m.needsUpdate=true;done&&done(t)};im.src=src}
+const BT={},bathTile={k:'turin'};
+function applyBathTiles(){const v=BT.vanya,t=BT.turin;if(!v||!t)return;const tf=bathTile.k==='turin';
+ bathFloorM.map=tf?t:v;bathWallM.map=tf?v:t;bathFloorM.needsUpdate=bathWallM.needsUpdate=true;
+ if(typeof tileHalfM!=='undefined'){tileHalfM.map=bathWallM.map;tileHalfM.needsUpdate=true}}
+loadTile('t/f141.jpg',M({}),t=>{BT.vanya=t;applyBathTiles()});loadTile('t/f129.jpg',M({}),t=>{BT.turin=t;applyBathTiles()});
 [[0,ZW,W,ZB],[0,D,XT,ZW]].forEach(r=>floorRect(...r,bathFloorM,(x,z)=>[x/1.2,-z/0.6])); // banyo + tuvalet
 // wall tile panel: a0…a1 along the wall, y0…y1 high; dir says which way the face looks (+z,-z,+x,-x)
 function tilePanel(a0,a1,y0,y1,dir,at){const len=a1-a0,h=y1-y0,g=new THREE.PlaneGeometry(len,h),uv=g.attributes.uv,p=g.attributes.position;
@@ -721,6 +729,8 @@ $('tDim').onclick=e=>{showDim=!showDim;dimG.visible=showDim;press(e.currentTarge
 $('tLab').onclick=e=>{showLab=!showLab;press(e.currentTarget,showLab)};
 $('tUp').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';press(e.currentTarget,on);groups.upper.visible=on&&cam===persp};
 function setBalc(k){Object.entries(balG).forEach(([n,g])=>g.visible=n===k);press($('bR'),k==='rail');press($('bC'),k==='cam');press($('bP'),k==='pvc');store.set('balc',k)}
+function setBathTile(k){bathTile.k=k;press($('fT'),k==='turin');press($('fV'),k==='vanya');applyBathTiles();store.set('btile',k)}
+$('fT').onclick=()=>setBathTile('turin');$('fV').onclick=()=>setBathTile('vanya');setBathTile(store.get('btile','turin'));
 $('bR').onclick=()=>setBalc('rail');$('bC').onclick=()=>setBalc('cam');$('bP').onclick=()=>setBalc('pvc');setBalc(store.get('balc','pvc'));
 $('tFr').onclick=e=>{const on=!groups.fridge.visible;groups.fridge.visible=on;press(e.currentTarget,on)};
 
@@ -735,12 +745,14 @@ function applyWall(it){tileTex(it,t=>{[[spE.material,D],[spS.material,SPS]].forE
 
 // ---- panel ----
 let DATA=null,tab='floor';
-const sel={floor:store.get('floor_v2','t/f141.jpg'),wall:store.get('wall_v2','t/f129.jpg')};
+// kitchen + corridor floor defaults to QUA Vanya (t/f141.jpg); the key was bumped so older saved floors reset to it
+const SKEY={floor:'floor_v4',wall:'wall_v2'};
+const sel={floor:store.get(SKEY.floor,'t/f141.jpg'),wall:store.get(SKEY.wall,'t/f129.jpg')};
 const filt={floor:store.get('ffloor','Tümü'),wall:store.get('fwall','Tümü')};
 const CH_={floor:['Tümü','Açık Gri','Gri'],wall:['Tümü','Beyaz','Açık Gri','Gri']};
 const list=k=>DATA[k].filter(x=>filt[k]==='Tümü'||x.c===filt[k]);
 function cur(k){return DATA[k].find(x=>x.img===sel[k])||DATA[k][0]}
-function pick(k,it){sel[k]=it.img;store.set(k+'_v2',it.img);(k==='floor'?applyFloor:applyWall)(it);if(tab===k)render()}
+function pick(k,it){sel[k]=it.img;store.set(SKEY[k],it.img);(k==='floor'?applyFloor:applyWall)(it);if(tab===k)render()}
 function render(){const k=tab,it=cur(k),L=list(k);
  $('cImg').src=it.img;$('cName').textContent=it.n;$('cMeta').textContent=[it.s+' cm',it.c,it.f,it.d].filter(Boolean).join(' · ');$('cLink').href=it.url;$('cLink').textContent=(it.url.includes('qua.com.tr')?"QUA'da":"Bien'de")+' ürüne bak';
  $('chips').innerHTML=CH_[k].map(c=>`<button aria-pressed="${filt[k]===c}" data-c="${c}">${c}</button>`).join('');
