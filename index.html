@@ -132,11 +132,11 @@ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 stage.prepend(renderer.domElement);
 const ANI=renderer.capabilities.getMaxAnisotropy();
-const persp=new THREE.PerspectiveCamera(45,1,0.1,100);persp.position.set(0.1,6.2,-3.9);
+const persp=new THREE.PerspectiveCamera(45,1,0.1,100);persp.position.set(-1.4,2.85,-0.1);
 const ortho=new THREE.OrthographicCamera(-1,1,1,-1,0.1,100);ortho.position.set(W/2,20,D/2-0.5);ortho.up.set(0,0,-1);ortho.lookAt(W/2,0,D/2-0.5);
 let cam=persp;
 const ctr=new THREE.OrbitControls(persp,renderer.domElement);
-ctr.target.set(1.6,0.8,2.3);ctr.enableDamping=true;ctr.maxPolarAngle=Math.PI/2.05;ctr.minDistance=1.5;ctr.maxDistance=16;ctr.update();
+ctr.target.set(1.9,1.0,2.0);ctr.enableDamping=true;ctr.maxPolarAngle=Math.PI/2.05;ctr.minDistance=1.5;ctr.maxDistance=16;ctr.update();
 
 scene.add(new THREE.HemisphereLight(0xffffff,0xa59a8a,0.7));
 const sun=new THREE.DirectionalLight(0xffffff,0.55);sun.position.set(1.5,8,-4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0005;
