@@ -1625,8 +1625,9 @@ renderer.localClippingEnabled=true;
   [0.7,0.95,1.2].forEach(y=>box(w,0.03,0.025,0,y,-l/2,bk,g));[0.7,0.95,1.2].forEach(y=>box(w,0.03,0.025,0,y,l/2,bk,g)); // head and foot rails
   [1.75,1.85].forEach(y=>{box(0.025,0.03,l,-w/2,y,0,bk,g);box(0.025,0.03,l-0.55,w/2,y,-0.27,bk,g)});                     // upper guard rails, gap for the ladder
   [1.75,1.85].forEach(y=>[-1,1].forEach(b=>box(w,0.03,0.025,0,y,b*l/2,bk,g)));
-  const ld=new THREE.Group();ld.position.set(w/2,0,l/2-0.27);ld.rotation.z=-0.28;g.add(ld);                              // ladder leaning out
-  [-0.2,0.2].forEach(z=>box(0.035,1.9,0.035,0,0.95,z,bk,ld));for(let i=1;i<6;i++)box(0.03,0.025,0.4,0,i*0.31,0,bk,ld)});
+  const ld=new THREE.Group();ld.position.set(w/2+0.5,0,l/2-0.27);ld.rotation.z=0.27;g.add(ld);                         // ladder: feet out on the floor, top resting on the upper bed's open side
+  [-0.2,0.2].forEach(z=>box(0.035,1.92,0.035,0,0.96,z,bk,ld));for(let i=1;i<6;i++)box(0.03,0.025,0.4,0,i*0.31,0,bk,ld);
+  [-0.2,0.2].forEach(z=>{const h=box(0.1,0.03,0.035,-0.03,1.92,z,bk,ld);h.rotation.z=-0.27})});                     // hooks over the rail
 nightstand(XR3+T/2+0.23,ZE-T/2-1.23,Wd);wardrobe(XP-T/2-0.3,ZE-T/2-0.75,E,1.45);
  F.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}})}
 // süpürgelik only in the mutfak, antre and koridor (added after the room layers, so they never show in the banyo / tuvalet views)
